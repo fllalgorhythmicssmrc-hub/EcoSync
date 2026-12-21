@@ -7,47 +7,41 @@ EcoSync is a web app made by our FLL team. It links our **drone** and our
 2. EcoSync helps us find bare (barren) land in those photos.
 3. EcoSync gives Seedbot the exact spots to plant seeds.
 
-It runs in a web browser on our laptops and works **without internet**.
+It runs inside the web browser, opens from a link, and keeps working
+**without internet** after the first visit. Nothing to install.
 
-## Quick start (MacBook)
+- **Open the app:** https://fllalgorhythmicssmrc-hub.github.io/ecosync/ (after GitHub Pages is turned on)
+- **Run the tests:** add `tests/tests.html` to the end of that link
+- **Use Chrome** (or Edge). Safari can delete saved surveys after 7 days.
 
-First time only: follow [docs/lesson-00-setup.md](docs/lesson-00-setup.md).
+## Documents
 
-Every time after that, open Terminal and type:
-
-```
-cd ~/Desktop/ecosync
-source .venv/bin/activate
-python3 run.py
-```
-
-Then open **http://127.0.0.1:5050** in your browser.
-Press **Control + C** in Terminal to stop the app.
-
-## Run the automatic tests
-
-```
-python3 -m pytest
-```
+- [What the app must do (requirements)](docs/requirements.md)
+- [How the app is built (design)](docs/design.md)
+- [Lesson 0: open, install and test EcoSync](docs/lesson-00-setup.md)
 
 ## Where things are
 
 | File or folder | Its job |
 |---|---|
-| `run.py` | Starts the app |
-| `config.py` | Settings (port number, data folder) |
-| `ecosync/` | The Python code. Each file will have one job |
-| `templates/` | The HTML pages |
-| `static/` | Styles (`css`), browser scripts (`js`) and saved libraries (`lib`) |
-| `tests/` | Automatic checks, one file per stage or module |
-| `docs/` | Lessons for the team |
-| `data/` | Made when the app first runs. Photos and the database live here. Not saved in GitHub |
+| `index.html` | The one page the browser opens |
+| `manifest.json` | Name, icon and colours, so Chrome can install EcoSync like an app |
+| `service-worker.js` | Saves a copy of the app inside the browser, for offline use |
+| `css/earth.css` | The 10 earthy colours |
+| `css/app.css` | Layout, cards and buttons |
+| `js/app.js` | Starts the app |
+| `icons/` | The app icon |
+| `lib/` | Free libraries we use (saved here so they work offline) |
+| `tests/` | Automatic checks. Open `tests/tests.html` |
+| `docs/` | Requirements, design and one lesson per stage |
+
+The full file plan for later stages is in [docs/design.md](docs/design.md).
 
 ## Build stages
 
 | Stage | What we build | Status |
 |---|---|---|
-| 0 | Set up and "Hello EcoSync" page | Built, waiting for approval |
+| 0 | Set up, offline copy and "Hello EcoSync" page | Built, waiting for approval |
 | 1 | Database, sites and surveys | |
 | 2 | Photo upload and reading photo information | |
 | 3 | Photo checks | |

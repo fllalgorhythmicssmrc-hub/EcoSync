@@ -1,0 +1,17 @@
+/* earth.css - EcoSync's 10 earthy colours.
+   Each colour gets a short name (like --soil). Every other file uses
+   the name, so to change a colour you only change it here. */
+
+:root {
+  --paper:  #FAF6EE;  /* page background */
+  --sand:   #E8DCC4;  /* cards and panels */
+  --soil:   #5C4033;  /* top bar, headings (white text on it) */
+  --ink:    #2B2622;  /* charcoal: main text */
+  --forest: #3E5C3A;  /* main buttons, vegetated zones (white text on it) */
+  --moss:   #7A8B4F;  /* approved, success: shapes and icons only */
+  --ochre:  #C9A227;  /* waiting, warnings (charcoal text on it) */
+  --clay:   #A0442C;  /* degraded, rejected, errors (white text on it) */
+  --stone:  #9A9188;  /* naturally barren (charcoal text on it) */
+  --river:  #5F8597;  /* water, moisture: shapes and icons only */
+  --white:  #FFFFFF;
+}
