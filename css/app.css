@@ -1,0 +1,98 @@
+/* app.css - layout, cards, buttons and lists.
+   The colours come from earth.css. */
+
+/* The laptop's own font, so nothing has to be downloaded. */
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* ----- Top bar ----- */
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--soil);
+  color: var(--white);
+  padding: 12px 24px;
+}
+.top-bar h1 { margin: 0; font-size: 26px; }
+.top-bar .logo { font-size: 28px; }
+.top-bar .version { margin-left: auto; font-size: 14px; }
+
+/* ----- Page and cards ----- */
+main {
+  max-width: 900px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+.card {
+  background: var(--sand);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+.card h2 { margin-top: 0; color: var(--soil); }
+.welcome { border-left: 8px solid var(--forest); }
+
+.help-note {
+  background: var(--paper);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+/* ----- Buttons: at least 44 px tall ----- */
+.button {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  background: var(--forest);
+  color: var(--white);
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+/* ----- Checks list: every line has an icon AND words ----- */
+.checks { list-style: none; padding: 0; margin: 0; }
+.checks li { padding: 6px 0; }
+.checks .icon { display: inline-block; width: 28px; font-weight: bold; }
+.checks .ok .icon      { color: var(--forest); }
+.checks .info .icon    { color: var(--river); }
+.checks .waiting .icon { color: var(--soil); }
+.checks .problem .icon { color: var(--clay); }
+
+/* ----- Colour swatches ----- */
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+.swatch {
+  border-radius: 8px;
+  padding: 20px 10px;
+  text-align: center;
+  font-size: 15px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  color: var(--ink);
+}
+.swatch.light-text { color: var(--white); }
+
+/* ----- Build plan ----- */
+.stages li { padding: 3px 0; }
+.stages .now { font-weight: bold; color: var(--forest); }
+.tag {
+  background: var(--forest);
+  color: var(--white);
+  border-radius: 6px;
+  padding: 1px 8px;
+  font-size: 14px;
+  margin-left: 6px;
+}

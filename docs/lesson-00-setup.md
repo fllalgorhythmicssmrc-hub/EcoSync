@@ -1,134 +1,118 @@
-# Lesson 0: Setting up EcoSync on a MacBook
+# Lesson 0: Opening, installing and testing EcoSync
 
-**Goal:** get the EcoSync app running on your laptop, and prove it works
-with no internet.
+**Goal:** open EcoSync from its link, install it like an app, and prove it
+works with no internet.
 
-**Time:** about 20 minutes the first time.
+**Time:** about 15 minutes.
 
 ---
 
 ## Big ideas first
 
-- **Python** is a programming language. Our app is written in it.
-- **Flask** is a small Python tool that turns Python code into web pages.
-- **Terminal** is an app on the Mac where you type commands instead of clicking.
-- **A server** is a program that sends web pages to a browser. When you run
-  EcoSync, your own laptop is the server, and your browser visits it.
-- **127.0.0.1** is a special address that means "this computer". So the app
-  never leaves your laptop.
-- **A virtual environment** (`.venv`) is a private box for this project's
-  Python tools, so they don't mix with anything else on the laptop.
+- **A web page** is made of 3 languages:
+  **HTML** (the words and boxes), **CSS** (the colours and layout) and
+  **JavaScript** (the actions). Every browser understands all three.
+- **GitHub Pages** is a free service that puts the files in our GitHub
+  repository on the web, at a link. Change a file on `main`, and a minute
+  or two later the link shows the change.
+- **A service worker** is a small helper script. The first time you open
+  EcoSync, it saves a copy of every app file inside the browser. Next time,
+  if there is no Wi-Fi, the browser uses that saved copy.
+- **Nothing is uploaded.** Our surveys and photos will be saved in the
+  browser on each laptop, never on GitHub.
 
 ---
 
-## Step 1: Install Python (once per laptop)
+## Step 1: Open EcoSync
 
-1. Go to **python.org**, click **Downloads**, and download the latest
-   Python 3 for macOS.
-2. Open the downloaded file and click through the installer.
-3. Open **Terminal** (press Command + Space, type `Terminal`, press Return).
-4. Type this and press Return:
+1. Open **Chrome** on the MacBook.
+2. Go to **https://fllalgorhythmicssmrc-hub.github.io/ecosync/**
 
-   ```
-   python3 --version
-   ```
+✅ You see a soil-brown top bar and **"Hello, EcoSync!"**.
 
-   ✅ You should see something like `Python 3.13.1`. Any number that starts
-   with 3.10 or higher is fine.
+✅ Under **Stage 0 checks**, the first three lines have a green ✔.
+The last line says **"Internet is ON"**.
 
-## Step 2: Get the EcoSync code
+## Step 2: The offline test
 
-1. On the EcoSync GitHub page, click the green **Code** button, then
-   **Download ZIP**.
-2. Unzip it and move the folder to your **Desktop**. Rename the folder to
-   `ecosync` if it has a longer name.
-
-## Step 3: Make the private box and install Flask (once)
-
-In Terminal, type these lines one at a time, pressing Return after each:
-
-```
-cd ~/Desktop/ecosync
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -r requirements.txt
-```
-
-What each line does:
-
-| Command | What it means |
-|---|---|
-| `cd ~/Desktop/ecosync` | "Change directory": go into the ecosync folder |
-| `python3 -m venv .venv` | Make the private box called `.venv` |
-| `source .venv/bin/activate` | Step into the box. You will see `(.venv)` at the start of the line |
-| `python3 -m pip install -r requirements.txt` | Install the tools listed in `requirements.txt` (Flask and pytest) |
-
-✅ The last line should end with `Successfully installed ...`.
-
-## Step 4: Start the app
-
-```
-python3 run.py
-```
-
-✅ You should see `Open this address in your browser: http://127.0.0.1:5050`.
-
-Open Chrome or Safari and go to **http://127.0.0.1:5050**.
-
-✅ You should see a soil-brown top bar and **"Hello, EcoSync!"**.
-
-To stop the app, click on the Terminal window and press **Control + C**.
-
-## Step 5: The offline test
-
-1. Keep the app running.
+1. Keep the EcoSync tab open.
 2. Turn **Wi-Fi off** (click the Wi-Fi icon at the top of the screen).
-3. Reload the page in the browser.
+3. Reload the page (Command + R).
 
-✅ The page still shows, and the checks say
+✅ The page still shows, and the last check says
 **"Internet is OFF, and EcoSync still works. Offline test passed!"**
 
-Turn Wi-Fi back on when you're done.
+4. Harder test: quit Chrome completely (Command + Q), open it again with
+   Wi-Fi still off, and go to the EcoSync link.
 
-## Step 6: Run the automatic tests
+✅ EcoSync still opens.
 
-Stop the app first (Control + C), then type:
+Turn Wi-Fi back on.
 
-```
-python3 -m pytest
-```
+## Step 3: Install it like an app (optional)
 
-✅ You should see `5 passed`. Each dot is one test that passed.
+1. With EcoSync open in Chrome, look at the right end of the address bar
+   for a small **Install** icon (a screen with a down arrow).
+2. Click it, then click **Install**.
+
+✅ EcoSync opens in its own window, with the sprout icon in the Dock.
+
+## Step 4: Run the automatic tests
+
+Click the green **Run the automatic tests** button at the bottom of the
+page (or add `tests/tests.html` to the end of the link).
+
+✅ The top bar of the test page turns **green** and says
+**5 tests completed ... 0 failed**. Click a test name to see each check inside it.
+
+**What do the tests check?**
+
+| Test | It checks that... |
+|---|---|
+| The app knows its version | `js/app.js` loaded |
+| All 10 earthy colours are set | every colour in `css/earth.css` has the right code |
+| The install file is correct | `manifest.json` has the name and 2 icons |
+| Every file in the offline list really exists | nothing is missing from the offline copy |
+| The home page loads nothing from other websites | the app cannot break when Wi-Fi is off |
+
+## Step 5: Test on the laptop before publishing (VS Code)
+
+The live link only shows what is on `main`. To try a change before it goes
+live, run EcoSync on your own laptop:
+
+1. Install **VS Code** (free, from code.visualstudio.com).
+2. In VS Code, click the Extensions icon (four squares) and install
+   **Live Preview** by Microsoft.
+3. Download the EcoSync code (green **Code** button on GitHub → **Download ZIP**),
+   unzip it, and in VS Code choose **File → Open Folder...** and pick the folder.
+4. Right-click `index.html` and choose **Show Preview**, then open the address
+   it shows (it starts with `http://127.0.0.1:`) in Chrome.
+
+✅ The same "Hello, EcoSync!" page opens, and `tests/tests.html` shows 5 green tests.
+
+(Double-clicking `index.html` is not enough: the offline helper and the tests
+only work when a small web server like Live Preview sends the files.)
 
 ---
 
-## Every time after today
+## Look inside the code
 
-You only need Steps 1 to 3 once. After that, just:
+On the GitHub page, open these files and read the comments
+(lines starting with `//` in JavaScript, `/* */` in CSS, `<!-- -->` in HTML):
 
-```
-cd ~/Desktop/ecosync
-source .venv/bin/activate
-python3 run.py
-```
+1. `index.html`: the words on the page.
+2. `css/earth.css`: the 10 colours and their short names.
+3. `js/app.js`: fills in the Stage 0 checks.
+4. `service-worker.js`: the offline helper. Find the `FILES` list.
+
+**Try it (on a copy, not on main):** in `css/earth.css`, change `--soil` to
+another colour. What changes on the page? Which test turns red? Why?
 
 ## If something goes wrong
 
 | Problem | Fix |
 |---|---|
-| `command not found: python3` | Python is not installed. Do Step 1 again |
-| `No module named flask` | You forgot `source .venv/bin/activate`, or skipped Step 3 |
-| `Address already in use` | The app is already running in another Terminal window. Close it, or press Control + C there |
-| The browser says "can't connect" | The app is not running. Do Step 4 |
-
-## Look inside the code
-
-Open these files in a text editor and read the comments (lines starting with `#`):
-
-1. `run.py`: starts the app.
-2. `ecosync/__init__.py`: makes the home page. Find `@app.route("/")`.
-3. `templates/home.html`: the words on the page.
-4. `static/css/earth.css`: the colours.
-
-**Try it:** in `templates/home.html`, change `Hello, EcoSync!` to your team's
-name. Save, reload the browser. Then change it back, and run the tests again.
+| The link says "404" | GitHub Pages is not turned on yet, or the change is still publishing. Wait 2 minutes |
+| A check line has a red ✖ | Read its message. "Please use Chrome" means the browser cannot work offline |
+| Offline reload shows "No internet" | Open the page once **with** Wi-Fi first, so the copy can be saved |
+| A test is red | Click it to see which check failed, and tell the coach |

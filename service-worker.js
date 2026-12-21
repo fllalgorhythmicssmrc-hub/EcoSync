@@ -1,0 +1,58 @@
+// service-worker.js - keeps a copy of EcoSync inside the browser,
+// so the app opens even with Wi-Fi off.
+//
+// How it works, in plain words:
+//   1. The first time EcoSync opens, save a copy of every file in FILES.
+//   2. Every time the app asks for a file:
+//        - try the internet first (so we always get the newest version),
+//        - if there is no internet, use the saved copy.
+
+// Change this name whenever FILES changes, so old copies are cleared out.
+const CACHE_NAME = "ecosync-stage-0";
+
+// Every file the app needs. When you add a new file to the app, add it here too.
+// (A test checks that every file in this list really exists.)
+const FILES = [
+  "./",
+  "index.html",
+  "manifest.json",
+  "css/earth.css",
+  "css/app.css",
+  "js/app.js",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+];
+
+// Step 1: save the copy.
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(FILES))
+  );
+  self.skipWaiting(); // use the new helper straight away
+});
+
+// Clear out copies from older versions.
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((names) =>
+      Promise.all(names.filter((name) => name !== CACHE_NAME)
+                       .map((name) => caches.delete(name)))
+    )
+  );
+  self.clients.claim();
+});
+
+// Step 2: internet first, saved copy if offline.
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        // Got it from the internet: also refresh our saved copy.
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return response;
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true }))
+  );
+});
