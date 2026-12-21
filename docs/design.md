@@ -103,7 +103,7 @@ The records fit together like a family tree:
 
 | Record | One record is | Main boxes to fill in |
 | --- | --- | --- |
-| Site | A piece of land we return to | code (S01), name, GPS of marker O, plot width and depth in cm |
+| Site | A piece of land we return to | code (S01), name, GPS of marker O, plot width and length in cm |
 | Survey | One visit on one date | code (V001), site, date, purpose, who surveyed, status (in progress or finished) |
 | Photo | One uploaded picture | survey, kind (drone or ground), file name, size in pixels, time taken, GPS and height if present, quality flags, fingerprint |
 | Environment | The form for one survey | terrain, soil, moisture, topography, temperature °C, rainfall mm, humidity %, vegetation notes |

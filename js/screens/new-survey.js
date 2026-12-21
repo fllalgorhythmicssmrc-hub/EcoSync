@@ -1,6 +1,6 @@
 // new-survey.js - the form to start a new survey or change one.   Features F1, A5
 //
-// Later stages add more steps here: Photos (Stage 2) and Environment (Stage 4).
+// After saving a new survey, the next step is its Photos tab.
 
 EcoSync.screens.newSurvey = {
 
@@ -28,15 +28,22 @@ EcoSync.screens.newSurvey = {
 
     const back = `#/site/${esc(survey.siteId)}`;
 
+    // An existing survey shows the row of survey tabs on top.
+    let top = `<p><a href="${back}">← Back</a></p>`;
+    if (surveyId) {
+      const site = await records.getSite(survey.siteId);
+      top = EcoSync.surveyTabs(survey, site, "details");
+    }
+
     EcoSync.show(`
-      <p><a href="${back}">← Back</a></p>
+      ${top}
       <section class="card">
         <div class="title-row">
           <h2>${surveyId ? "Edit survey " + esc(survey.code) : "New survey"}</h2>
           <details class="help"><summary>What is this?</summary>
             A survey is one visit to a site on one date. Each survey gets a
-            code such as V001. Photos and the soil and weather form are added
-            to it in later stages.</details>
+            code such as V001. After saving, add the drone photos in the
+            Photos tab. The soil and weather form comes in Stage 4.</details>
         </div>
         <form id="survey-form" novalidate>
           <div class="problems" hidden></div>
@@ -84,7 +91,12 @@ EcoSync.screens.newSurvey = {
         return;
       }
       EcoSync.say(`Survey ${result.survey.code} saved.`);
-      EcoSync.go("/site/" + result.survey.siteId);
+      if (surveyId) {
+        EcoSync.go("/site/" + result.survey.siteId);
+      } else {
+        // A new survey: the next step is adding its photos.
+        EcoSync.go("/survey/" + result.survey.id + "/photos");
+      }
     });
   },
 };

@@ -52,7 +52,7 @@ Open EcoSync in Chrome.
    ✅ A red box lists what to fix: no name, and latitude 95 is impossible
    (latitude only goes from -90 to 90).
 
-3. Type the name `School test plot`. Width `100`, depth `50`.
+3. Type the name `School test plot`. Width `100`, length `50`.
    Either clear the latitude, or type both GPS numbers for marker O.
    Click **Save site**.
 

@@ -20,6 +20,7 @@ It runs inside the web browser, opens from a link, and keeps working
 - [How the app is built (design)](docs/design.md)
 - [Lesson 0: open, install and test EcoSync](docs/lesson-00-setup.md)
 - [Lesson 1: sites, surveys and the browser's database](docs/lesson-01-sites-and-surveys.md)
+- [Lesson 2: adding drone photos and reading their hidden information](docs/lesson-02-photos.md)
 
 ## Where things are
 
@@ -36,7 +37,7 @@ It runs inside the web browser, opens from a link, and keeps working
 | `js/screens/` | One file per screen: draws it and reacts to clicks |
 | `icons/` | The app icon |
 | `lib/` | Free libraries we use (saved here so they work offline) |
-| `tests/` | Automatic checks. Open `tests/tests.html` |
+| `tests/` | Automatic checks. Open `tests/tests.html`. Sample photos are in `tests/photos/` |
 | `docs/` | Requirements, design and one lesson per stage |
 
 The full file plan for later stages is in [docs/design.md](docs/design.md).
@@ -46,8 +47,8 @@ The full file plan for later stages is in [docs/design.md](docs/design.md).
 | Stage | What we build | Status |
 |---|---|---|
 | 0 | Set up, offline copy and "Hello EcoSync" page | ✔ Done |
-| 1 | Database, sites and surveys | Built, waiting for approval |
-| 2 | Photo upload and reading photo information | |
+| 1 | Database, sites and surveys | ✔ Done |
+| 2 | Photo upload and reading photo information | Built, waiting for approval |
 | 3 | Photo checks | |
 | 4 | Environment form | |
 | 5 | Ground markers, grid and world map | |

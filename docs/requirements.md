@@ -299,7 +299,7 @@ JSON file:
   "site": "School test plot",
   "survey_date": "2026-12-20",
   "units": "cm",
-  "plot": { "width_x": 100, "depth_y": 50 },
+  "plot": { "width_x": 100, "length_y": 50 },
   "robot_start": { "x": 0, "y": 0, "facing": "towards the Y marker" },
   "origin_gps": { "lat": null, "lon": null },
   "targets": [

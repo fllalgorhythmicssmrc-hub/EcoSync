@@ -1,4 +1,4 @@
-// records.js - the rules for sites and surveys.            Feature F1
+// records.js - the rules for sites and surveys.            Features F1, A5
 //
 // This file checks that values make sense, makes the short codes
 // (S01, V001) and asks storage.js to save, load and delete records.
@@ -52,7 +52,7 @@ EcoSync.records = {
       problems.push("Longitude must be a number between -180 and 180.");
     }
 
-    for (const [box, label] of [["plotWidthCm", "Plot width"], ["plotDepthCm", "Plot depth"]]) {
+    for (const [box, label] of [["plotWidthCm", "Plot width"], ["plotLengthCm", "Plot length"]]) {
       const value = site[box];
       if (!(value >= 10 && value <= 10000)) {
         problems.push(`${label} must be a number of cm between 10 and 10000.`);
@@ -101,7 +101,7 @@ EcoSync.records = {
       originLat: this.toNumber(form.originLat),
       originLon: this.toNumber(form.originLon),
       plotWidthCm: this.toNumber(form.plotWidthCm),
-      plotDepthCm: this.toNumber(form.plotDepthCm),
+      plotLengthCm: this.toNumber(form.plotLengthCm),
     };
     const problems = this.checkSite(site);
     if (problems.length > 0) return { ok: false, problems };
@@ -122,20 +122,24 @@ EcoSync.records = {
     return { ok: true, site };
   },
 
-  // Delete a site AND all of its surveys.
+  // Delete a site AND all of its surveys (and their photos).
   async deleteSite(id) {
     const surveys = await EcoSync.storage.find("surveys", "siteId", id);
     for (const survey of surveys) {
-      await EcoSync.storage.remove("surveys", survey.id);
+      await this.deleteSurvey(survey.id);
     }
     await EcoSync.storage.remove("sites", id);
   },
 
   // ---------- Surveys ----------
 
-  // All surveys of one site, newest date first.
+  // All surveys of one site, newest date first, each with its number of photos.
   async listSurveys(siteId) {
     const surveys = await EcoSync.storage.find("surveys", "siteId", siteId);
+    for (const survey of surveys) {
+      const photos = await EcoSync.storage.find("photos", "surveyId", survey.id);
+      survey.photoCount = photos.length;
+    }
     return surveys.sort((a, b) => b.date.localeCompare(a.date) || b.code.localeCompare(a.code));
   },
 
@@ -177,7 +181,12 @@ EcoSync.records = {
     return { ok: true, survey };
   },
 
-  deleteSurvey(id) {
-    return EcoSync.storage.remove("surveys", id);
+  // Delete a survey AND all of its photos.
+  async deleteSurvey(id) {
+    const photos = await EcoSync.storage.find("photos", "surveyId", id);
+    for (const photo of photos) {
+      await EcoSync.storage.remove("photos", photo.id);
+    }
+    await EcoSync.storage.remove("surveys", id);
   },
 };

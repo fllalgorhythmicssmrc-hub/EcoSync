@@ -5,7 +5,7 @@
 // so our names never clash with names from libraries.
 const EcoSync = {
   // Add 1 to the stage number as we build.
-  VERSION: "1.0 (Stage 1: sites and surveys)",
+  VERSION: "2.0 (Stage 2: photos)",
 
   // Each screen file adds itself here, e.g. EcoSync.screens.dashboard
   screens: {},
@@ -66,12 +66,49 @@ EcoSync.showProblems = function (form, problems) {
   box.scrollIntoView({ block: "nearest" });
 };
 
+// The row of tabs at the top of every survey screen.
+// The steps follow the order of a survey. Steps not built yet are greyed out.
+EcoSync.surveyTabs = function (survey, site, active) {
+  const esc = EcoSync.esc;
+  const steps = [
+    { key: "details", label: "Details", address: `#/survey/${survey.id}` },
+    { key: "photos", label: "Photos", address: `#/survey/${survey.id}/photos` },
+    { key: "environment", label: "Environment", stage: 4 },
+    { key: "calibrate", label: "Calibrate", stage: 5 },
+    { key: "map", label: "Map", stage: 6 },
+    { key: "targets", label: "Targets", stage: 7 },
+    { key: "export", label: "Export", stage: 8 },
+  ];
+  const tabs = steps.map((step, index) => {
+    const text = `${index + 1}. ${step.label}`;
+    if (step.stage) return `<span class="tab later" title="Coming in Stage ${step.stage}">${text}</span>`;
+    const current = step.key === active ? ' aria-current="page"' : "";
+    return `<a class="tab" href="${esc(step.address)}"${current}>${text}</a>`;
+  }).join("");
+
+  return `
+    <p><a href="#/site/${esc(site.id)}">← ${esc(site.code)} ${esc(site.name)}</a></p>
+    <h2 class="survey-title"><span class="code">${esc(site.code)}-${esc(survey.code)}</span>
+      Survey of ${esc(survey.date)}</h2>
+    <nav class="tabs">${tabs}</nav>`;
+};
+
 // Today's date as text, like "2026-12-21".
 EcoSync.today = function () {
   const now = new Date();
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");
   return `${now.getFullYear()}-${month}-${day}`;
+};
+
+// The time now as text, like "2026-12-21T09:05".
+EcoSync.now = function () {
+  return EcoSync.photoInfo.timeText(new Date());
+};
+
+// Show a time like "2026-12-20T10:30" as "2026-12-20 10:30".
+EcoSync.showTime = function (takenAt) {
+  return takenAt ? takenAt.replace("T", " ") : "";
 };
 
 // ---------------------------------------------------------------
@@ -98,6 +135,8 @@ EcoSync.route = async function () {
       await screens.dashboard.showSite(second);
     } else if (first === "survey" && second === "new") {
       await screens.newSurvey.show(null, third); // third = the site id
+    } else if (first === "survey" && second && third === "photos") {
+      await screens.photos.show(second);
     } else if (first === "survey" && second) {
       await screens.newSurvey.show(second);
     } else if (first === "help") {
