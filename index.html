@@ -16,83 +16,47 @@
 </head>
 <body>
 
-  <!-- Top bar -->
+  <!-- Top bar: always visible -->
   <header class="top-bar">
     <span class="logo" aria-hidden="true">🌱</span>
     <h1>EcoSync</h1>
+    <nav>
+      <a href="#/">Dashboard</a>
+      <a href="#/help">Help</a>
+    </nav>
     <span class="version" id="version">Version …</span>
   </header>
 
-  <main>
-
-    <!-- Welcome card -->
-    <section class="card welcome">
-      <h2>Hello, EcoSync!</h2>
-      <p>
-        EcoSync links our drone and Seedbot. The drone takes photos from above.
-        EcoSync helps us find bare land in those photos. Then it tells Seedbot
-        exactly where to plant seeds.
-      </p>
-      <p class="help-note">
-        <strong>What is this?</strong> This is Stage 0. It only proves that the
-        app opens from its link, looks earthy, and still works with Wi-Fi off.
-      </p>
-    </section>
-
-    <!-- Stage 0 checks: app.js fills these in -->
-    <section class="card">
-      <h2>Stage 0 checks</h2>
-      <ul class="checks">
-        <li class="ok"><span class="icon" aria-hidden="true">✔</span>
-          <span>The page opened, and the earthy styles loaded (the top bar is soil brown).</span></li>
-        <li id="check-script" class="problem"><span class="icon" aria-hidden="true">✖</span>
-          <span>JavaScript is not running.</span></li>
-        <li id="check-offline" class="waiting"><span class="icon" aria-hidden="true">…</span>
-          <span>Checking the offline copy…</span></li>
-        <li id="check-internet" class="waiting"><span class="icon" aria-hidden="true">…</span>
-          <span>Checking the internet connection…</span></li>
-      </ul>
-    </section>
-
-    <!-- Colour palette -->
-    <section class="card">
-      <h2>Our colours</h2>
-      <p>Colours taken from soil, leaves, clay and sand.</p>
-      <div class="palette">
-        <div class="swatch" style="background: var(--paper)">Paper</div>
-        <div class="swatch" style="background: var(--sand)">Sand</div>
-        <div class="swatch light-text" style="background: var(--soil)">Soil brown</div>
-        <div class="swatch light-text" style="background: var(--ink)">Charcoal</div>
-        <div class="swatch light-text" style="background: var(--forest)">Forest green</div>
-        <div class="swatch" style="background: var(--moss)">Moss</div>
-        <div class="swatch" style="background: var(--ochre)">Ochre</div>
-        <div class="swatch light-text" style="background: var(--clay)">Clay red</div>
-        <div class="swatch" style="background: var(--stone)">Stone grey</div>
-        <div class="swatch" style="background: var(--river)">River blue</div>
-      </div>
-    </section>
-
-    <!-- Build plan -->
-    <section class="card">
-      <h2>Build plan</h2>
-      <ol class="stages" start="0">
-        <li class="now">Set up and "Hello EcoSync" <span class="tag">Now</span></li>
-        <li>Database, sites and surveys</li>
-        <li>Photo upload and reading photo information</li>
-        <li>Photo checks (duplicate, broken, too dark)</li>
-        <li>Environment form</li>
-        <li>Ground markers, grid and world map</li>
-        <li>Zones, vegetation percentage and plant species</li>
-        <li>Targets in cm</li>
-        <li>Export and Seedbot route</li>
-        <li>Dashboard, history, reports and moving surveys</li>
-        <li>Full offline test on a real plot</li>
-      </ol>
-      <p><a class="button" href="tests/tests.html">Run the automatic tests</a></p>
-    </section>
-
+  <!-- Each screen is drawn in here by its file in js/screens/ -->
+  <main id="screen">
+    <p>Loading EcoSync…</p>
   </main>
 
+  <!-- The "Are you sure?" pop-up box -->
+  <dialog id="confirm">
+    <form method="dialog">
+      <h2>Are you sure?</h2>
+      <p></p>
+      <div class="button-row">
+        <button class="button secondary" value="no">No, keep it</button>
+        <button class="button danger" value="yes">Yes, delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Short messages such as "Saved" appear here -->
+  <div id="message" role="status" hidden></div>
+
+  <!-- Library: Dexie, which makes the browser database easy to use -->
+  <script src="lib/dexie/dexie.min.js"></script>
+
+  <!-- Our code. app.js must come first: it makes the EcoSync box. -->
   <script src="js/app.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/logic/records.js"></script>
+  <script src="js/screens/dashboard.js"></script>
+  <script src="js/screens/site-form.js"></script>
+  <script src="js/screens/new-survey.js"></script>
+  <script src="js/screens/help.js"></script>
 </body>
 </html>

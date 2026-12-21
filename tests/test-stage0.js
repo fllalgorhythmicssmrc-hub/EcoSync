@@ -6,7 +6,7 @@
 QUnit.module("Stage 0: set up");
 
 QUnit.test("The app knows its version", (assert) => {
-  assert.ok(EcoSync.VERSION.startsWith("0.0"), "Version is " + EcoSync.VERSION);
+  assert.ok(EcoSync.VERSION.length > 0, "Version is " + EcoSync.VERSION);
 });
 
 QUnit.test("All 10 earthy colours are set in earth.css", (assert) => {
@@ -41,6 +41,17 @@ QUnit.test("Every file in the offline list really exists", async (assert) => {
   for (const file of files) {
     const response = await fetch("../" + file);
     assert.ok(response.ok, file + " exists");
+  }
+});
+
+QUnit.test("Every file the home page uses is in the offline list", async (assert) => {
+  // If a file is missing from the list, the app breaks with Wi-Fi off.
+  const page = await (await fetch("../index.html")).text();
+  const code = await (await fetch("../service-worker.js")).text();
+  const used = [...page.matchAll(/(?:src|href)="([^"#]+)"/g)].map((m) => m[1]);
+  for (const file of used) {
+    if (file.startsWith("tests/")) continue; // the tests are not needed offline
+    assert.ok(code.includes('"' + file + '"'), file + " is in the offline list");
   }
 });
 

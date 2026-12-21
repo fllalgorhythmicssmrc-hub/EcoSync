@@ -96,3 +96,148 @@ main {
   font-size: 14px;
   margin-left: 6px;
 }
+
+/* =========================================================
+   Stage 1: navigation, forms, site cards, tables, pop-ups
+   ========================================================= */
+
+/* ----- Links in the top bar ----- */
+.top-bar nav { display: flex; gap: 6px; margin-left: 24px; }
+.top-bar nav a {
+  color: var(--white);
+  text-decoration: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.top-bar nav a:hover { background: rgba(255, 255, 255, 0.15); }
+
+a { color: var(--forest); }
+
+/* ----- Title row with a "What is this?" help note ----- */
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.help {
+  max-width: 320px;
+  background: var(--paper);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 15px;
+}
+.help summary { cursor: pointer; font-weight: bold; color: var(--soil); }
+
+/* ----- More button styles ----- */
+.button-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+.button.secondary { background: var(--paper); color: var(--ink); border: 2px solid var(--soil); }
+.button.danger { background: var(--clay); color: var(--white); }
+.button.small { min-height: 36px; padding: 6px 12px; font-size: 15px; }
+.button:hover { filter: brightness(1.1); }
+
+/* ----- Site cards on the dashboard ----- */
+.site-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.site-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--paper);
+  border: 2px solid transparent;
+  border-left: 8px solid var(--forest);
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.site-card:hover { border-color: var(--forest); }
+.site-card strong { font-size: 18px; }
+
+.code {
+  display: inline-block;
+  background: var(--soil);
+  color: var(--white);
+  border-radius: 6px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: bold;
+  width: fit-content;
+}
+.empty { font-style: italic; }
+
+/* ----- Forms ----- */
+form label { display: block; margin-bottom: 14px; font-weight: bold; }
+form input, form select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  font-size: 16px;
+  font-weight: normal;
+  border: 2px solid var(--stone);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+}
+form input:focus, form select:focus { outline: 3px solid var(--ochre); border-color: var(--soil); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.problems {
+  background: var(--white);
+  border: 2px solid var(--clay);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  color: var(--clay);
+}
+.problems ul { margin: 6px 0 0; color: var(--ink); }
+
+/* ----- Tables ----- */
+table { width: 100%; border-collapse: collapse; background: var(--paper); border-radius: 8px; overflow: hidden; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--sand); }
+th { background: var(--soil); color: var(--white); }
+td.actions { display: flex; gap: 6px; justify-content: flex-end; }
+.status { font-weight: bold; }
+.status.done { color: var(--forest); }
+.status.waiting { color: var(--soil); }
+
+/* ----- "Are you sure?" pop-up ----- */
+dialog {
+  border: none;
+  border-radius: 12px;
+  padding: 20px 24px;
+  max-width: 440px;
+  background: var(--paper);
+  color: var(--ink);
+  border-top: 8px solid var(--clay);
+}
+dialog::backdrop { background: rgba(43, 38, 34, 0.5); }
+dialog h2 { margin-top: 0; color: var(--soil); }
+
+/* ----- Short message at the bottom ----- */
+#message {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--forest);
+  color: var(--white);
+  padding: 12px 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.stages .done { color: var(--forest); }
+
+@media (max-width: 600px) {
+  .two { grid-template-columns: 1fr; }
+  .title-row { flex-direction: column; }
+}

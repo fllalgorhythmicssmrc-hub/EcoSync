@@ -8,7 +8,7 @@
 //        - if there is no internet, use the saved copy.
 
 // Change this name whenever FILES changes, so old copies are cleared out.
-const CACHE_NAME = "ecosync-stage-0";
+const CACHE_NAME = "ecosync-stage-1";
 
 // Every file the app needs. When you add a new file to the app, add it here too.
 // (A test checks that every file in this list really exists.)
@@ -19,6 +19,13 @@ const FILES = [
   "css/earth.css",
   "css/app.css",
   "js/app.js",
+  "js/storage.js",
+  "js/logic/records.js",
+  "js/screens/dashboard.js",
+  "js/screens/site-form.js",
+  "js/screens/new-survey.js",
+  "js/screens/help.js",
+  "lib/dexie/dexie.min.js",
   "icons/icon-192.png",
   "icons/icon-512.png",
 ];

@@ -19,6 +19,7 @@ It runs inside the web browser, opens from a link, and keeps working
 - [What the app must do (requirements)](docs/requirements.md)
 - [How the app is built (design)](docs/design.md)
 - [Lesson 0: open, install and test EcoSync](docs/lesson-00-setup.md)
+- [Lesson 1: sites, surveys and the browser's database](docs/lesson-01-sites-and-surveys.md)
 
 ## Where things are
 
@@ -29,7 +30,10 @@ It runs inside the web browser, opens from a link, and keeps working
 | `service-worker.js` | Saves a copy of the app inside the browser, for offline use |
 | `css/earth.css` | The 10 earthy colours |
 | `css/app.css` | Layout, cards and buttons |
-| `js/app.js` | Starts the app |
+| `js/app.js` | Starts the app and switches between screens |
+| `js/storage.js` | Saves and loads records in the browser's database |
+| `js/logic/` | The rules and maths. No screen code, so it is easy to test |
+| `js/screens/` | One file per screen: draws it and reacts to clicks |
 | `icons/` | The app icon |
 | `lib/` | Free libraries we use (saved here so they work offline) |
 | `tests/` | Automatic checks. Open `tests/tests.html` |
@@ -41,8 +45,8 @@ The full file plan for later stages is in [docs/design.md](docs/design.md).
 
 | Stage | What we build | Status |
 |---|---|---|
-| 0 | Set up, offline copy and "Hello EcoSync" page | Built, waiting for approval |
-| 1 | Database, sites and surveys | |
+| 0 | Set up, offline copy and "Hello EcoSync" page | ✔ Done |
+| 1 | Database, sites and surveys | Built, waiting for approval |
 | 2 | Photo upload and reading photo information | |
 | 3 | Photo checks | |
 | 4 | Environment form | |
