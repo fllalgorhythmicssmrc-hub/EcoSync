@@ -5,7 +5,8 @@
 > Decisions made at approval:
 > - Browser: Chrome (or Edge) on the MacBooks.
 > - The code file list lives only in this document.
-> - Still open: is VS Code OK on the laptops, and does "S01" in target IDs mean the site code?
+> - VS Code is OK on the laptops: the team tests with its free Live Preview extension before publishing.
+> - "S01" in target IDs is the site code (the site where seeds are dropped). T001 counts up across all surveys of that site.
 >
 > Diagrams from the doc are not included in this copy; see the doc link above.
 

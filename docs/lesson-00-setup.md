@@ -75,6 +75,24 @@ page (or add `tests/tests.html` to the end of the link).
 | Every file in the offline list really exists | nothing is missing from the offline copy |
 | The home page loads nothing from other websites | the app cannot break when Wi-Fi is off |
 
+## Step 5: Test on the laptop before publishing (VS Code)
+
+The live link only shows what is on `main`. To try a change before it goes
+live, run EcoSync on your own laptop:
+
+1. Install **VS Code** (free, from code.visualstudio.com).
+2. In VS Code, click the Extensions icon (four squares) and install
+   **Live Preview** by Microsoft.
+3. Download the EcoSync code (green **Code** button on GitHub → **Download ZIP**),
+   unzip it, and in VS Code choose **File → Open Folder...** and pick the folder.
+4. Right-click `index.html` and choose **Show Preview**, then open the address
+   it shows (it starts with `http://127.0.0.1:`) in Chrome.
+
+✅ The same "Hello, EcoSync!" page opens, and `tests/tests.html` shows 5 green tests.
+
+(Double-clicking `index.html` is not enough: the offline helper and the tests
+only work when a small web server like Live Preview sends the files.)
+
 ---
 
 ## Look inside the code
