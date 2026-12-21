@@ -14,7 +14,7 @@ EcoSync.screens.dashboard = {
         <a class="site-card" href="#/site/${esc(site.id)}">
           <span class="code">${esc(site.code)}</span>
           <strong>${esc(site.name)}</strong>
-          <span>${site.plotWidthCm} × ${site.plotDepthCm} cm plot</span>
+          <span>${site.plotWidthCm} × ${site.plotLengthCm} cm plot</span>
           <span>${site.surveyCount} ${site.surveyCount === 1 ? "survey" : "surveys"}</span>
         </a>`;
     }
@@ -54,9 +54,10 @@ EcoSync.screens.dashboard = {
           <td>${esc(survey.date)}</td>
           <td>${esc(survey.purpose)}</td>
           <td>${esc(survey.surveyedBy) || "—"}</td>
+          <td><a href="#/survey/${esc(survey.id)}/photos">${survey.photoCount} 📷</a></td>
           <td><span class="status ${survey.status === "finished" ? "done" : "waiting"}">${statusIcon} ${esc(survey.status)}</span></td>
           <td class="actions">
-            <a class="button small" href="#/survey/${esc(survey.id)}">Edit</a>
+            <a class="button small" href="#/survey/${esc(survey.id)}">Open</a>
             <button class="button small danger" data-delete="${esc(survey.id)}">Delete</button>
           </td>
         </tr>`;
@@ -64,7 +65,7 @@ EcoSync.screens.dashboard = {
     const table = surveys.length === 0
       ? `<p class="empty">No surveys yet. Click “New survey” after a drone flight.</p>`
       : `<table>
-          <thead><tr><th>Code</th><th>Date</th><th>Purpose</th><th>Surveyed by</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Code</th><th>Date</th><th>Purpose</th><th>Surveyed by</th><th>Photos</th><th>Status</th><th></th></tr></thead>
           <tbody>${rows}</tbody>
         </table>`;
 
@@ -81,7 +82,7 @@ EcoSync.screens.dashboard = {
             This page shows one site and every survey of it, newest first.</details>
         </div>
         <p>Plot: <b>${site.plotWidthCm} cm</b> wide (to the X marker) and
-           <b>${site.plotDepthCm} cm</b> deep (to the Y marker).<br>
+           <b>${site.plotLengthCm} cm</b> long (to the Y marker).<br>
            GPS of marker O: ${esc(gps)}</p>
         <div class="button-row">
           <a class="button secondary" href="#/site/${esc(site.id)}/edit">Edit site</a>
@@ -100,7 +101,7 @@ EcoSync.screens.dashboard = {
     document.getElementById("delete-site").addEventListener("click", async () => {
       const count = surveys.length;
       const sure = await EcoSync.askSure(
-        `Delete the site “${site.name}” and its ${count} ${count === 1 ? "survey" : "surveys"}? This cannot be undone.`);
+        `Delete the site “${site.name}” and its ${count} ${count === 1 ? "survey" : "surveys"}, with all their photos? This cannot be undone.`);
       if (!sure) return;
       await EcoSync.records.deleteSite(site.id);
       EcoSync.say(`Site ${site.code} deleted.`);
@@ -111,7 +112,7 @@ EcoSync.screens.dashboard = {
       button.addEventListener("click", async () => {
         const survey = surveys.find((s) => s.id === button.dataset.delete);
         const sure = await EcoSync.askSure(
-          `Delete survey ${survey.code} from ${survey.date}? This cannot be undone.`);
+          `Delete survey ${survey.code} from ${survey.date} and its ${survey.photoCount} ${survey.photoCount === 1 ? "photo" : "photos"}? This cannot be undone.`);
         if (!sure) return;
         await EcoSync.records.deleteSurvey(survey.id);
         EcoSync.say(`Survey ${survey.code} deleted.`);

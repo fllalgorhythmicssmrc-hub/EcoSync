@@ -7,7 +7,7 @@ const TODAY = "2026-12-21"; // a fixed "today", so the answers never change
 
 // A good site and a good survey form, to change one box at a time.
 function goodSite() {
-  return { name: "School test plot", plotWidthCm: "100", plotDepthCm: "50", originLat: "", originLon: "" };
+  return { name: "School test plot", plotWidthCm: "100", plotLengthCm: "50", originLat: "", originLon: "" };
 }
 function goodSurvey(siteId) {
   return { siteId: siteId, date: "2026-12-20", purpose: "restoration", surveyedBy: "Asha", status: "in progress" };
@@ -25,18 +25,18 @@ QUnit.test("Short codes count up", (assert) => {
 });
 
 QUnit.test("A good site has no problems", (assert) => {
-  const site = { name: "Plot", originLat: null, originLon: null, plotWidthCm: 100, plotDepthCm: 50 };
+  const site = { name: "Plot", originLat: null, originLon: null, plotWidthCm: 100, plotLengthCm: 50 };
   assert.deepEqual(EcoSync.records.checkSite(site), []);
 });
 
 QUnit.test("Bad site values are caught", (assert) => {
   const check = (changes) => EcoSync.records.checkSite(
-    Object.assign({ name: "Plot", originLat: null, originLon: null, plotWidthCm: 100, plotDepthCm: 50 }, changes));
+    Object.assign({ name: "Plot", originLat: null, originLon: null, plotWidthCm: 100, plotLengthCm: 50 }, changes));
   assert.equal(check({ name: "   " }).length, 1, "An empty name");
   assert.equal(check({ originLat: 95, originLon: 73 }).length, 1, "Latitude 95 is impossible");
   assert.equal(check({ originLat: 18.5, originLon: null }).length, 1, "Latitude without longitude");
   assert.equal(check({ plotWidthCm: 0 }).length, 1, "A plot 0 cm wide");
-  assert.equal(check({ plotDepthCm: null }).length, 1, "A missing plot depth");
+  assert.equal(check({ plotLengthCm: null }).length, 1, "A missing plot length");
 });
 
 QUnit.test("Bad survey values are caught", (assert) => {

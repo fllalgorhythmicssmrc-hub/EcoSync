@@ -5,7 +5,7 @@ EcoSync.screens.siteForm = {
   // siteId is null for a new site.
   async show(siteId) {
     const esc = EcoSync.esc;
-    let site = { name: "", originLat: null, originLon: null, plotWidthCm: 100, plotDepthCm: 50 };
+    let site = { name: "", originLat: null, originLon: null, plotWidthCm: 100, plotLengthCm: 50 };
     if (siteId) {
       site = await EcoSync.records.getSite(siteId);
       if (!site) throw new Error("This site was not found. It may have been deleted.");
@@ -19,7 +19,7 @@ EcoSync.screens.siteForm = {
           <h2>${siteId ? "Edit site " + esc(site.code) : "New site"}</h2>
           <details class="help"><summary>What is this?</summary>
             Measure the plot with a tape. <b>Width</b> is from marker O to the X marker.
-            <b>Depth</b> is from marker O to the Y marker. The GPS of marker O is
+            <b>Length</b> is from marker O to the Y marker. The GPS of marker O is
             optional: stand on it and read it from a phone's map app.</details>
         </div>
         <form id="site-form" novalidate>
@@ -33,8 +33,8 @@ EcoSync.screens.siteForm = {
             <label>Plot width in cm (O to X marker)
               <input name="plotWidthCm" type="number" value="${esc(site.plotWidthCm)}">
             </label>
-            <label>Plot depth in cm (O to Y marker)
-              <input name="plotDepthCm" type="number" value="${esc(site.plotDepthCm)}">
+            <label>Plot length in cm (O to Y marker)
+              <input name="plotLengthCm" type="number" value="${esc(site.plotLengthCm)}">
             </label>
           </div>
 

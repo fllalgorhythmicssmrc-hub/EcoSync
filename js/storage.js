@@ -18,9 +18,29 @@ EcoSync.storage = {
     // The tables, like drawers in a filing cabinet.
     // The words after the table name are what we can search by quickly.
     // "id" comes first: it is the record's unique long ID.
+    //
+    // Each time we change the drawers, we add a new version and KEEP the
+    // old ones, so laptops with older data can be updated step by step.
+
+    // Version 1 (Stage 1): sites and surveys.
     this.db.version(1).stores({
       sites: "id, code",
       surveys: "id, siteId, date",
+    });
+
+    // Version 2 (Stage 2): a photos drawer, and "depth" is now called "length".
+    this.db.version(2).stores({
+      sites: "id, code",
+      surveys: "id, siteId, date",
+      photos: "id, surveyId",
+    }).upgrade((change) => {
+      // Rename plotDepthCm to plotLengthCm in sites saved by Stage 1.
+      return change.table("sites").toCollection().modify((site) => {
+        if ("plotDepthCm" in site) {
+          site.plotLengthCm = site.plotDepthCm;
+          delete site.plotDepthCm;
+        }
+      });
     });
 
     return this.db.open();

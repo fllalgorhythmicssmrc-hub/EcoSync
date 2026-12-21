@@ -53,8 +53,8 @@ EcoSync.screens.help = {
         <h2>Build plan</h2>
         <ol class="stages" start="0">
           <li class="done">Set up and "Hello EcoSync" <span class="tag">Done</span></li>
-          <li class="now">Database, sites and surveys <span class="tag">Now</span></li>
-          <li>Photo upload and reading photo information</li>
+          <li class="done">Database, sites and surveys <span class="tag">Done</span></li>
+          <li class="now">Photo upload and reading photo information <span class="tag">Now</span></li>
           <li>Photo checks (duplicate, broken, too dark)</li>
           <li>Environment form</li>
           <li>Ground markers, grid and world map</li>
