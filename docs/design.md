@@ -16,13 +16,13 @@ Dec 21, 2026 · @Girish
 
 ## About this document
 
-This is a draft. It explains **how** EcoSync is built. The [requirements document](https://claude.ai/artifact/KtSCcc5vEjtCo4oghD8tyA) explains **what** EcoSync must do. Nothing here is final until Girish approves it.
+This document explains **how** EcoSync is built. The [requirements document](https://claude.ai/artifact/KtSCcc5vEjtCo4oghD8tyA) explains **what** EcoSync must do. Changes after approval need Girish’s approval too.
 
 Think of it like building a house. The requirements are the list of rooms the family wants. This design is the floor plan: where each room goes, how the pipes connect, and what colour the walls are.
 
 Feature codes such as A1 or E7 point back to the requirements document, so you can check that every feature has a place in the design.
 
-**Stack:** EcoSync is a web app that runs only in the browser and is hosted on GitHub Pages. Girish chose this on 21 December 2026, in place of the earlier Python + Flask plan.
+**Stack:** EcoSync is a web app that runs only in the browser and is hosted on GitHub Pages. Girish chose this on 21 December 2026, in place of the earlier Python + Flask plan. Girish approved this design on 21 December 2026.
 
 ## The big picture
 
@@ -272,9 +272,14 @@ Every stage is tested in two ways before Girish approves it.
 
 The automatic tests use known answers that a student can check with a calculator or a tape measure: the 36 cm and 56° route step, the 25% bare land example, and a 4th marker that must come out within 2 cm.
 
-## Open questions
+## Decisions and open questions
 
-- **Testing on the laptop before publishing.** Browsers won’t run this kind of code by double-clicking `index.html`; it needs a small local web server. The simplest choice is the free Live Preview extension in VS Code. Is VS Code OK for the team?
-- **What “S01” means in target IDs.** This design reads it as the site code, with T001 counting up across all surveys of that site, so IDs never repeat. Is that right?
+Decided by Girish on 21 December 2026:
+
+- **Testing on the laptop before publishing.** Browsers won’t run this kind of code by double-clicking `index.html`; it needs a small local web server. The team uses VS Code with its free Live Preview extension.
+- **What “S01” means in target IDs.** S01 is the site code: the site where seeds are dropped. T001 counts up across all surveys of that site, so target IDs never repeat.
+- **One file list.** The file list lives in this design document only; the requirements document points to it.
+
+Still open:
+
 - **Seed dropper position and wheel size.** Still open from the requirements; they change the move distances.
-- **One file list, not two.** The requirements document also lists files, as one flat js folder. This design splits them into screens and logic so the maths can be tested on its own. The file list should live here only, with the requirements document pointing to it.
