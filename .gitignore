@@ -1,0 +1,16 @@
+# Things Git should NOT save
+
+# The app's own data: photos and the database stay on each laptop
+data/
+
+# Python's virtual environment (each laptop makes its own)
+.venv/
+venv/
+
+# Files Python makes by itself while running
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Mac system files
+.DS_Store
