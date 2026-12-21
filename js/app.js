@@ -1,67 +1,142 @@
-// app.js - starts EcoSync.
+// app.js - starts EcoSync and switches between screens.
 // JavaScript runs inside the browser. There is no Python and no server program.
 
 // Everything EcoSync shares lives in one box called EcoSync,
 // so our names never clash with names from libraries.
 const EcoSync = {
   // Add 1 to the stage number as we build.
-  VERSION: "0.0 (Stage 0: set up)",
+  VERSION: "1.0 (Stage 1: sites and surveys)",
+
+  // Each screen file adds itself here, e.g. EcoSync.screens.dashboard
+  screens: {},
 };
 
-// Change one line in the "Stage 0 checks" list.
-// kind is "ok", "info", "waiting" or "problem".
-function setCheck(id, kind, message) {
-  const icons = { ok: "✔", info: "ℹ", waiting: "…", problem: "✖" };
-  const line = document.getElementById(id);
-  if (!line) return; // this page has no such line (for example, the test page)
-  line.className = kind;
-  line.querySelector(".icon").textContent = icons[kind];
-  line.querySelector("span:last-child").textContent = message;
-}
+// ---------------------------------------------------------------
+// Small helpers that every screen uses
+// ---------------------------------------------------------------
 
-// Check: is the laptop online? EcoSync should work either way.
-function showInternet() {
-  if (navigator.onLine) {
-    setCheck("check-internet", "info",
-      "Internet is ON. To test offline: turn Wi-Fi off and reload this page.");
-  } else {
-    setCheck("check-internet", "ok",
-      "Internet is OFF, and EcoSync still works. Offline test passed!");
+// Make text safe to put inside HTML.
+// Without this, a site called "<b>Field</b>" would turn bold, or worse.
+EcoSync.esc = function (text) {
+  return String(text ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+};
+
+// Put a screen's HTML into the page.
+EcoSync.show = function (html) {
+  document.getElementById("screen").innerHTML = html;
+  window.scrollTo(0, 0);
+};
+
+// Show a short message at the bottom of the screen for 3 seconds.
+EcoSync.say = function (message) {
+  const box = document.getElementById("message");
+  box.textContent = message;
+  box.hidden = false;
+  clearTimeout(EcoSync.say.timer);
+  EcoSync.say.timer = setTimeout(() => { box.hidden = true; }, 3000);
+};
+
+// Ask "Are you sure?" in a pop-up box. Gives back true (yes) or false (no).
+EcoSync.askSure = function (question) {
+  const dialog = document.getElementById("confirm");
+  dialog.querySelector("p").textContent = question;
+  dialog.returnValue = ""; // forget the last answer
+  dialog.showModal();
+  return new Promise((answer) => {
+    dialog.addEventListener("close", () => answer(dialog.returnValue === "yes"), { once: true });
+  });
+};
+
+// Read every box of a form into an object, e.g. { name: "Test plot", ... }
+EcoSync.readForm = function (form) {
+  return Object.fromEntries(new FormData(form));
+};
+
+// Show a list of problems in the form's problem box (with an icon and words).
+EcoSync.showProblems = function (form, problems) {
+  const box = form.querySelector(".problems");
+  box.innerHTML = "<strong>✖ Please fix this:</strong><ul>" +
+    problems.map((p) => `<li>${EcoSync.esc(p)}</li>`).join("") + "</ul>";
+  box.hidden = false;
+  box.scrollIntoView({ block: "nearest" });
+};
+
+// Today's date as text, like "2026-12-21".
+EcoSync.today = function () {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+};
+
+// ---------------------------------------------------------------
+// Moving between screens
+// ---------------------------------------------------------------
+// The part of the address after "#" says which screen to show.
+// For example  #/site/abc  shows the site whose id is abc.
+
+EcoSync.go = function (address) {
+  window.location.hash = address;
+};
+
+EcoSync.route = async function () {
+  const parts = window.location.hash.replace("#/", "").split("/");
+  const [first, second, third] = parts;
+  const screens = EcoSync.screens;
+
+  try {
+    if (first === "site" && second === "new") {
+      await screens.siteForm.show(null);
+    } else if (first === "site" && third === "edit") {
+      await screens.siteForm.show(second);
+    } else if (first === "site" && second) {
+      await screens.dashboard.showSite(second);
+    } else if (first === "survey" && second === "new") {
+      await screens.newSurvey.show(null, third); // third = the site id
+    } else if (first === "survey" && second) {
+      await screens.newSurvey.show(second);
+    } else if (first === "help") {
+      await screens.help.show();
+    } else {
+      await screens.dashboard.show();
+    }
+  } catch (error) {
+    // A friendly message, not a crash.
+    EcoSync.show(`<section class="card"><h2>Something went wrong</h2>
+      <p>${EcoSync.esc(error.message)}</p>
+      <p><a class="button" href="#/">Back to the dashboard</a></p></section>`);
   }
-}
+};
 
-// Start the service worker: the helper that saves a copy of the app
-// inside the browser, so it opens without Wi-Fi next time.
-function startOfflineCopy() {
-  if (!("serviceWorker" in navigator)) {
-    setCheck("check-offline", "problem",
-      "This browser cannot keep an offline copy. Please use Chrome.");
-    return;
-  }
-  navigator.serviceWorker.register("service-worker.js")
-    .then(() => navigator.serviceWorker.ready)
-    .then(() => {
-      setCheck("check-offline", "ok", "An offline copy of EcoSync is saved in this browser.");
-    })
-    .catch((error) => {
-      setCheck("check-offline", "problem",
-        "The offline copy could not be saved: " + error.message);
-    });
-}
+// ---------------------------------------------------------------
+// Starting the app
+// ---------------------------------------------------------------
 
-// This runs when the page has loaded.
-function start() {
+async function start() {
   document.getElementById("version").textContent = "Version " + EcoSync.VERSION;
-  setCheck("check-script", "ok", "JavaScript works.");
-  showInternet();
-  startOfflineCopy();
 
-  // Update the internet line if Wi-Fi is switched on or off.
-  window.addEventListener("online", showInternet);
-  window.addEventListener("offline", showInternet);
+  // Save a copy of the app for offline use (see service-worker.js).
+  if ("serviceWorker" in navigator) {
+    EcoSync.offlineCopy = navigator.serviceWorker.register("service-worker.js")
+      .then(() => navigator.serviceWorker.ready);
+  }
+
+  // Open the database, and ask the browser to never clear it by itself.
+  await EcoSync.storage.open("ecosync");
+  EcoSync.storage.askToKeepData();
+
+  // Show the right screen now, and every time the address changes.
+  window.addEventListener("hashchange", EcoSync.route);
+  await EcoSync.route();
 }
 
-// Only start the app on the real app page, not on the test page.
-if (document.getElementById("version")) {
-  start();
-}
+// "load" happens after every script file has loaded.
+// Only start on the real app page (the test page has no #screen).
+window.addEventListener("load", () => {
+  if (document.getElementById("screen")) start();
+});
