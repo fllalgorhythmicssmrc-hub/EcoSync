@@ -135,8 +135,17 @@ async function start() {
   await EcoSync.route();
 }
 
+// If starting goes wrong, say so on the screen instead of
+// leaving "Loading EcoSync…" there forever.
+function startFailed(error) {
+  EcoSync.show(`<section class="card"><h2>EcoSync could not start</h2>
+    <p>${EcoSync.esc(error.message)}</p>
+    <p>Try reloading the page (Command + Shift + R). If that does not help,
+       use Chrome, and tell the coach what this box says.</p></section>`);
+}
+
 // "load" happens after every script file has loaded.
 // Only start on the real app page (the test page has no #screen).
 window.addEventListener("load", () => {
-  if (document.getElementById("screen")) start();
+  if (document.getElementById("screen")) start().catch(startFailed);
 });

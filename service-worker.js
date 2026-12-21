@@ -8,7 +8,7 @@
 //        - if there is no internet, use the saved copy.
 
 // Change this name whenever FILES changes, so old copies are cleared out.
-const CACHE_NAME = "ecosync-stage-1";
+const CACHE_NAME = "ecosync-stage-1b";
 
 // Every file the app needs. When you add a new file to the app, add it here too.
 // (A test checks that every file in this list really exists.)
@@ -33,7 +33,8 @@ const FILES = [
 // Step 1: save the copy.
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(FILES))
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(FILES.map((file) => new Request(file, { cache: "no-cache" }))))
   );
   self.skipWaiting(); // use the new helper straight away
 });
@@ -50,10 +51,14 @@ self.addEventListener("activate", (event) => {
 });
 
 // Step 2: internet first, saved copy if offline.
+//
+// cache: "no-cache" tells the browser: "always check with GitHub that this
+// file is the newest one". Without it, the browser may reuse an old copy
+// for up to 10 minutes, and mix old and new files after an update.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-cache" })
       .then((response) => {
         // Got it from the internet: also refresh our saved copy.
         const copy = response.clone();

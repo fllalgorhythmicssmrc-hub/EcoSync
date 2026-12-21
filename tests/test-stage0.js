@@ -55,6 +55,13 @@ QUnit.test("Every file the home page uses is in the offline list", async (assert
   }
 });
 
+QUnit.test("The offline helper always asks for the newest files", async (assert) => {
+  // Without this, after an update the browser can mix old and new files,
+  // and the app gets stuck on "Loading EcoSync…".
+  const code = await (await fetch("../service-worker.js")).text();
+  assert.ok(code.includes('fetch(event.request, { cache: "no-cache" })'), "It checks for new files every time");
+});
+
 QUnit.test("The home page loads nothing from other websites", async (assert) => {
   // If it did, it would break with Wi-Fi off.
   const page = await (await fetch("../index.html")).text();
