@@ -5,7 +5,7 @@
 // so our names never clash with names from libraries.
 const EcoSync = {
   // Add 1 to the stage number as we build.
-  VERSION: "6.0 (Stage 6: zones and species)",
+  VERSION: "7.0 (Stage 7: targets)",
 
   // Each screen file adds itself here, e.g. EcoSync.screens.dashboard
   screens: {},
@@ -76,7 +76,7 @@ EcoSync.surveyTabs = function (survey, site, active) {
     { key: "environment", label: "Environment", address: `#/survey/${survey.id}/environment` },
     { key: "calibrate", label: "Calibrate", address: `#/survey/${survey.id}/calibrate` },
     { key: "map", label: "Map", address: `#/survey/${survey.id}/map` },
-    { key: "targets", label: "Targets", stage: 7 },
+    { key: "targets", label: "Targets", address: `#/survey/${survey.id}/targets` },
     { key: "export", label: "Export", stage: 8 },
   ];
   const tabs = steps.map((step, index) => {
@@ -143,6 +143,8 @@ EcoSync.route = async function () {
       await screens.calibrate.show(second);
     } else if (first === "survey" && second && third === "map") {
       await screens.map.show(second, parts[3]); // parts[3]: a target or zone to zoom to
+    } else if (first === "survey" && second && third === "targets") {
+      await screens.targets.show(second);
     } else if (first === "survey" && second && third === "edit") {
       await screens.newSurvey.show(second);
     } else if (first === "survey" && second) {

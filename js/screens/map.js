@@ -198,7 +198,11 @@ EcoSync.screens.map = {
   async useTool(tool) {
     const map = this.photoMap;
     const wasEditing = map.pm.globalEditModeEnabled();
+    const button = document.querySelector(`[data-tool="${tool}"]`);
+    const wasActive = button.classList.contains("active");
     this.stopTools();
+    // Clicking a tool that is already on turns it off.
+    if (wasActive && tool !== "undo" && tool !== "edit") { this.instruct("Choose a tool above."); return; }
     if (tool === "undo") return this.undo();
     if (tool === "edit") {
       if (wasEditing) { this.instruct("Done moving corners."); return; }
@@ -261,6 +265,12 @@ EcoSync.screens.map = {
     else await EcoSync.storage.remove(last.table, last.id);
     EcoSync.say("Undone.");
     await this.drawAll();
+  },
+
+  // Choose one zone or target to show in the panel (only one at a time).
+  select(chosenAddOn, id) {
+    for (const addOn of this.addOns) addOn.selectedId = null;
+    chosenAddOn.selectedId = id;
   },
 
   // Zoom to one target or zone (used by "Show on map").

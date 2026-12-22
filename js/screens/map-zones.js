@@ -28,7 +28,7 @@ EcoSync.screens.mapZones = {
     const result = await EcoSync.zones.save({ surveyId: map.survey.id, label, points });
     if (!result.ok) { EcoSync.say(result.problems[0]); return; }
     map.remember("zones", null, result.zone.id);
-    this.selectedId = result.zone.id;
+    map.select(this, result.zone.id);
     EcoSync.say(`Zone ${result.zone.code} (${label}) saved.`);
   },
 
@@ -42,7 +42,11 @@ EcoSync.screens.mapZones = {
         color: colour, weight: zone.id === this.selectedId ? 5 : 2, fillColor: colour, fillOpacity: 0.35,
       });
       layer.bindTooltip(`${zone.code} ${zone.label}`, { sticky: true });
-      layer.on("click", () => { this.selectedId = zone.id; map.drawAll(); });
+      layer.on("click", () => {
+        if (document.querySelector('[data-tool="target"].active')) return; // adding a target, not choosing a zone
+        map.select(this, zone.id);
+        map.drawAll();
+      });
       layer.on("pm:edit", () => map.shapeEdited("zone", zone, layer));
       layer.addTo(map.shapesLayer);
       this.layers[zone.id] = layer;
@@ -120,7 +124,7 @@ EcoSync.screens.mapZones = {
 
   connectPanel(map) {
     for (const button of document.querySelectorAll("[data-zone]")) {
-      button.addEventListener("click", () => { this.selectedId = button.dataset.zone; map.drawAll(); });
+      button.addEventListener("click", () => { map.select(this, button.dataset.zone); map.drawAll(); });
     }
     const zone = (this.zones || []).find((z) => z.id === this.selectedId);
     if (!zone) return;
@@ -177,7 +181,7 @@ EcoSync.screens.mapZones = {
 
   focus(map, id) {
     const zone = (this.zones || []).find((z) => z.id === id);
-    if (zone) { this.selectedId = id; map.photoMap.fitBounds(this.layers[id].getBounds(), { maxZoom: 2 }); map.drawAll(); }
+    if (zone) { map.select(this, id); map.photoMap.fitBounds(this.layers[id].getBounds(), { maxZoom: 2 }); map.drawAll(); }
   },
 };
 

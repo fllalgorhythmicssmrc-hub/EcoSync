@@ -380,3 +380,30 @@ form textarea:focus { outline: 3px solid var(--ochre); border-color: var(--soil)
 .tick input { width: auto !important; min-height: 0 !important; display: inline !important; margin: 0 !important; }
 .warn-line { background: var(--ochre); border-radius: 6px; padding: 4px 8px; }
 .map-tools select { min-height: 36px; border-radius: 8px; border: 2px solid var(--soil); padding: 4px 8px; font: inherit; background: var(--white); }
+
+/* ----- Stage 7: targets ----- */
+.target-dot { border-radius: 50%; border: 2px solid var(--white); box-shadow: 0 0 0 2px var(--ink);
+  display: flex !important; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; color: var(--white); }
+.target-dot.waiting { background: var(--ochre); }
+.target-dot.approved { background: var(--moss); }
+.target-dot.rejected { background: var(--clay); opacity: 0.8; }
+.target-dot.problem { background: #D0312D; }
+.target-dot.selected { box-shadow: 0 0 0 4px var(--ink); }
+.xy { font-family: ui-monospace, Menlo, monospace; font-size: 1.1rem; }
+.data-table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: 8px; overflow: hidden; }
+.data-table th, .data-table td { padding: 8px 10px; border-bottom: 1px solid var(--sand); text-align: left; vertical-align: top; }
+.data-table th { background: var(--soil); color: var(--white); }
+.data-table td.number { text-align: right; font-family: ui-monospace, Menlo, monospace; }
+.data-table tr.rejected td { color: var(--stone); }
+.data-table tr.has-problem { background: #F6E2DC; }
+.data-table .actions { white-space: nowrap; }
+.data-table .actions .button { margin-right: 4px; }
+.status { padding: 2px 8px; border-radius: 10px; font-size: 0.9rem; }
+.status.waiting { background: var(--ochre); }
+.status.approved { background: var(--moss); color: var(--white); }
+.status.rejected { background: var(--clay); color: var(--white); }
+.problem-text { color: var(--clay); font-size: 0.9rem; }
+.button.approve { background: var(--moss); }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.counter { font-size: 1.15rem; }
+.data-table td:first-child { white-space: nowrap; }
