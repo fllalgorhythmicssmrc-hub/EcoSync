@@ -23,7 +23,10 @@ EcoSync.geometry = {
 
   // Is a point inside a shape? Draw a line from the point to the right and
   // count how many edges it crosses: an odd number means inside.
+  // A point ON the edge (within 0.5 cm) counts as inside, because a
+  // corner clicked onto the boundary line should not be "outside".
   isInside(point, polygon) {
+    if (this.distanceToEdge(point, polygon) <= 0.5) return true;
     const [x, y] = point;
     let inside = false;
     for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
@@ -33,6 +36,21 @@ EcoSync.geometry = {
       if (crosses) inside = !inside;
     }
     return inside;
+  },
+
+  // The shortest distance from a point to the edge of a shape.
+  distanceToEdge(point, polygon) {
+    let best = Infinity;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      const [ax, ay] = polygon[j];
+      const [bx, by] = polygon[i];
+      const lengthSquared = (bx - ax) ** 2 + (by - ay) ** 2;
+      // How far along the edge the nearest spot is (0 = start, 1 = end).
+      let t = lengthSquared === 0 ? 0 : ((point[0] - ax) * (bx - ax) + (point[1] - ay) * (by - ay)) / lengthSquared;
+      t = Math.max(0, Math.min(1, t));
+      best = Math.min(best, this.distance(point, [ax + t * (bx - ax), ay + t * (by - ay)]));
+    }
+    return best;
   },
 
   // Are all the corners of one shape inside another?

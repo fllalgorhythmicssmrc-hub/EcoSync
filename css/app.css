@@ -367,3 +367,16 @@ form textarea:focus { outline: 3px solid var(--ochre); border-color: var(--soil)
 .marker-label { font-weight: bold; }
 .leaflet-container { font: inherit; }
 @media (max-width: 900px) { .map-layout { grid-template-columns: 1fr; } }
+
+/* ----- Stage 6: zones and species ----- */
+.cover, .zone-list, .species-list { list-style: none; padding: 0; margin: 4px 0; }
+.cover li, .zone-list li, .species-list li { padding: 3px 0; }
+.swatch-dot { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: middle; }
+.link-button { background: none; border: none; padding: 4px 0; color: var(--forest); text-decoration: underline; cursor: pointer; font: inherit; text-align: left; }
+.zone-details { border-top: 2px solid var(--sand); margin-top: 8px; }
+.zone-details label { margin-bottom: 8px; }
+.zone-details textarea, .zone-details input, .zone-details select { min-height: 36px; }
+.tick { display: flex !important; gap: 6px; align-items: center; font-weight: normal !important; }
+.tick input { width: auto !important; min-height: 0 !important; display: inline !important; margin: 0 !important; }
+.warn-line { background: var(--ochre); border-radius: 6px; padding: 4px 8px; }
+.map-tools select { min-height: 36px; border-radius: 8px; border: 2px solid var(--soil); padding: 4px 8px; font: inherit; background: var(--white); }
