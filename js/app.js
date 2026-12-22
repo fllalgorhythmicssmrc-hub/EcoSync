@@ -5,7 +5,7 @@
 // so our names never clash with names from libraries.
 const EcoSync = {
   // Add 1 to the stage number as we build.
-  VERSION: "8.0 (Stage 8: Seedbot export)",
+  VERSION: "9.0 (Stage 9: history and reports)",
 
   // Each screen file adds itself here, e.g. EcoSync.screens.dashboard
   screens: {},
@@ -64,6 +64,20 @@ EcoSync.askSure = function (question) {
   });
 };
 
+// Ask a question with several answers. Gives back the value of the chosen
+// button, or "" if the box was closed. choices: [{ value, label, style }]
+EcoSync.askChoice = function (title, question, choices) {
+  const dialog = document.getElementById("panel");
+  dialog.innerHTML = `<form method="dialog"><h2>${EcoSync.esc(title)}</h2><p>${EcoSync.esc(question)}</p>
+    <div class="button-row">${choices.map((c) =>
+      `<button class="button ${c.style || ""}" value="${EcoSync.esc(c.value)}">${EcoSync.esc(c.label)}</button>`).join("")}</div></form>`;
+  dialog.returnValue = "";
+  dialog.showModal();
+  return new Promise((answer) => {
+    dialog.addEventListener("close", () => answer(dialog.returnValue), { once: true });
+  });
+};
+
 // Read every box of a form into an object, e.g. { name: "Test plot", ... }
 EcoSync.readForm = function (form) {
   return Object.fromEntries(new FormData(form));
@@ -83,7 +97,7 @@ EcoSync.showProblems = function (form, problems) {
 EcoSync.surveyTabs = function (survey, site, active) {
   const esc = EcoSync.esc;
   const steps = [
-    { key: "details", label: "Details", address: `#/survey/${survey.id}` },
+    { key: "details", label: "Overview", address: `#/survey/${survey.id}` },
     { key: "photos", label: "Photos", address: `#/survey/${survey.id}/photos` },
     { key: "environment", label: "Environment", address: `#/survey/${survey.id}/environment` },
     { key: "calibrate", label: "Calibrate", address: `#/survey/${survey.id}/calibrate` },
@@ -91,6 +105,7 @@ EcoSync.surveyTabs = function (survey, site, active) {
     { key: "targets", label: "Targets", address: `#/survey/${survey.id}/targets` },
     { key: "export", label: "Export", address: `#/survey/${survey.id}/export` },
   ];
+  localStorage.setItem("ecosync-current-survey", survey.id); // for "Current survey" in the top bar
   const tabs = steps.map((step, index) => {
     const text = `${index + 1}. ${step.label}`;
     if (step.stage) return `<span class="tab later" title="Coming in Stage ${step.stage}">${text}</span>`;
@@ -175,7 +190,15 @@ EcoSync.route = async function () {
     } else if (first === "survey" && second && third === "edit") {
       await screens.newSurvey.show(second);
     } else if (first === "survey" && second) {
-      await screens.newSurvey.show(second);
+      await screens.surveyOverview.show(second);
+    } else if (first === "report" && second) {
+      await screens.report.show(second);
+    } else if (first === "history") {
+      await screens.history.show(second);
+    } else if (first === "current") {
+      const id = localStorage.getItem("ecosync-current-survey");
+      if (id && (await EcoSync.records.getSurvey(id))) EcoSync.go(`/survey/${id}`);
+      else { EcoSync.say("No survey open yet. Choose a site, then a survey."); EcoSync.go("/"); }
     } else if (first === "help") {
       await screens.help.show();
     } else {

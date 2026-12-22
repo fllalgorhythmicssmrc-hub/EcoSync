@@ -24,6 +24,8 @@
     <h1>EcoSync</h1>
     <nav>
       <a href="#/">Dashboard</a>
+      <a href="#/current">Current survey</a>
+      <a href="#/history">History</a>
       <a href="#/help">Help</a>
     </nav>
     <span class="version" id="version">Version …</span>
@@ -56,12 +58,14 @@
        Dexie makes the browser database easy to use,
        exifr reads the hidden information inside photos,
        UTIF opens TIFF photos, which Chrome cannot show by itself,
-       Leaflet shows maps, and Leaflet-Geoman lets us draw on them. -->
+       Leaflet shows maps, Leaflet-Geoman lets us draw on them,
+       and JSZip makes and opens the survey transfer files. -->
   <script src="lib/dexie/dexie.min.js"></script>
   <script src="lib/exifr/exifr.full.umd.js"></script>
   <script src="lib/utif/UTIF.js"></script>
   <script src="lib/leaflet/leaflet.js"></script>
   <script src="lib/leaflet-geoman/leaflet-geoman.min.js"></script>
+  <script src="lib/jszip/jszip.min.js"></script>
 
   <!-- Our code. app.js must come first: it makes the EcoSync box. -->
   <script src="js/app.js"></script>
@@ -79,6 +83,8 @@
   <script src="js/logic/targets.js"></script>
   <script src="js/logic/route.js"></script>
   <script src="js/logic/seedbot-file.js"></script>
+  <script src="js/logic/history.js"></script>
+  <script src="js/logic/transfer.js"></script>
   <script src="js/screens/dashboard.js"></script>
   <script src="js/screens/site-form.js"></script>
   <script src="js/screens/new-survey.js"></script>
@@ -90,6 +96,10 @@
   <script src="js/screens/map-targets.js"></script>
   <script src="js/screens/targets.js"></script>
   <script src="js/screens/export.js"></script>
+  <script src="js/screens/overlay.js"></script>
+  <script src="js/screens/survey-overview.js"></script>
+  <script src="js/screens/history.js"></script>
+  <script src="js/screens/report.js"></script>
   <script src="js/screens/help.js"></script>
 </body>
 </html>
