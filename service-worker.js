@@ -8,7 +8,7 @@
 //        - if there is no internet, use the saved copy.
 
 // Change this name whenever FILES changes, so old copies are cleared out.
-const CACHE_NAME = "ecosync-stage-4";
+const CACHE_NAME = "ecosync-stage-5";
 
 // Every file the app needs. When you add a new file to the app, add it here too.
 // (A test checks that every file in this list really exists.)
@@ -18,6 +18,8 @@ const FILES = [
   "manifest.json",
   "css/earth.css",
   "css/app.css",
+  "lib/leaflet/leaflet.css",
+  "lib/leaflet-geoman/leaflet-geoman.css",
   "js/app.js",
   "js/storage.js",
   "js/logic/records.js",
@@ -25,15 +27,23 @@ const FILES = [
   "js/logic/photo-checks.js",
   "js/logic/photos.js",
   "js/logic/environment-rules.js",
+  "js/logic/geometry.js",
+  "js/logic/calibration.js",
+  "js/logic/gps.js",
+  "js/logic/zones.js",
   "js/screens/dashboard.js",
   "js/screens/site-form.js",
   "js/screens/new-survey.js",
   "js/screens/photos.js",
   "js/screens/environment.js",
+  "js/screens/calibrate.js",
+  "js/screens/map.js",
   "js/screens/help.js",
   "lib/dexie/dexie.min.js",
   "lib/exifr/exifr.full.umd.js",
   "lib/utif/UTIF.js",
+  "lib/leaflet/leaflet.js",
+  "lib/leaflet-geoman/leaflet-geoman.min.js",
   "icons/icon-192.png",
   "icons/icon-512.png",
 ];

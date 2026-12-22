@@ -52,6 +52,11 @@ EcoSync.records = {
       problems.push("Longitude must be a number between -180 and 180.");
     }
 
+    if (site.yBearingDeg !== null && site.yBearingDeg !== undefined &&
+        !(site.yBearingDeg >= 0 && site.yBearingDeg <= 360)) {
+      problems.push("The compass direction must be between 0 and 360 degrees.");
+    }
+
     for (const [box, label] of [["plotWidthCm", "Plot width"], ["plotLengthCm", "Plot length"]]) {
       const value = site[box];
       if (!(value >= 10 && value <= 10000)) {
@@ -102,6 +107,7 @@ EcoSync.records = {
       originLon: this.toNumber(form.originLon),
       plotWidthCm: this.toNumber(form.plotWidthCm),
       plotLengthCm: this.toNumber(form.plotLengthCm),
+      yBearingDeg: this.toNumber(form.yBearingDeg),
     };
     const problems = this.checkSite(site);
     if (problems.length > 0) return { ok: false, problems };
@@ -111,12 +117,14 @@ EcoSync.records = {
       const old = await this.getSite(site.id);
       site.code = old.code;
       site.createdAt = old.createdAt;
+      site.nextTargetNumber = old.nextTargetNumber || 1;
     } else {
       // A new site: give it a long ID and the next short code.
       const sites = await EcoSync.storage.getAll("sites");
       site.id = this.makeId();
       site.code = this.nextCode("S", sites.map((s) => s.code), 2);
       site.createdAt = new Date().toISOString();
+      site.nextTargetNumber = 1; // target IDs S01-T001, T002, ... never repeat
     }
     await EcoSync.storage.save("sites", site);
     return { ok: true, site };

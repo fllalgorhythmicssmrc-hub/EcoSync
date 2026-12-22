@@ -20,7 +20,9 @@ EcoSync.screens.siteForm = {
           <details class="help"><summary>What is this?</summary>
             Measure the plot with a tape. <b>Width</b> is from marker O to the X marker.
             <b>Length</b> is from marker O to the Y marker. The GPS of marker O is
-            optional: stand on it and read it from a phone's map app.</details>
+            optional: stand on it and read it from a phone's map app. The compass
+            direction is also optional: it only turns the plot the right way on
+            the world map.</details>
         </div>
         <form id="site-form" novalidate>
           <div class="problems" hidden></div>
@@ -46,6 +48,10 @@ EcoSync.screens.siteForm = {
               <input name="originLon" type="number" step="any" value="${esc(site.originLon)}" placeholder="e.g. 73.8567">
             </label>
           </div>
+
+          <label>Compass direction from O to the Y marker, in degrees (optional, 0 = north, 90 = east)
+            <input name="yBearingDeg" type="number" step="any" value="${esc(site.yBearingDeg ?? "")}" placeholder="e.g. 0">
+          </label>
 
           <div class="button-row">
             <a class="button secondary" href="${back}">Cancel</a>
