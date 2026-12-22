@@ -8,7 +8,7 @@
 //        - if there is no internet, use the saved copy.
 
 // Change this name whenever FILES changes, so old copies are cleared out.
-const CACHE_NAME = "ecosync-stage-2";
+const CACHE_NAME = "ecosync-stage-3";
 
 // Every file the app needs. When you add a new file to the app, add it here too.
 // (A test checks that every file in this list really exists.)
@@ -22,6 +22,7 @@ const FILES = [
   "js/storage.js",
   "js/logic/records.js",
   "js/logic/photo-info.js",
+  "js/logic/photo-checks.js",
   "js/logic/photos.js",
   "js/screens/dashboard.js",
   "js/screens/site-form.js",

@@ -306,3 +306,24 @@ dialog h2 { margin-top: 0; color: var(--soil); }
 .other-date { background: var(--ochre); border-radius: 8px; padding: 8px; font-size: 15px; }
 .other-date .button { margin-top: 6px; }
 .photo-text .button-row { margin-top: 8px; justify-content: flex-start; }
+
+/* ----- Stage 3: photo problem flags ----- */
+.photo-flags { list-style: none; padding: 0; margin: 4px 0; }
+.photo-flags .flag {
+  background: var(--clay);
+  color: var(--white);
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin: 3px 0;
+  font-weight: bold;
+}
+.photo-flags .flag .small-print { display: block; font-weight: normal; }
+.no-picture {
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--stone);
+  color: var(--ink);
+  font-weight: bold;
+}

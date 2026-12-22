@@ -5,7 +5,7 @@
 // so our names never clash with names from libraries.
 const EcoSync = {
   // Add 1 to the stage number as we build.
-  VERSION: "2.0 (Stage 2: photos)",
+  VERSION: "3.0 (Stage 3: photo checks)",
 
   // Each screen file adds itself here, e.g. EcoSync.screens.dashboard
   screens: {},

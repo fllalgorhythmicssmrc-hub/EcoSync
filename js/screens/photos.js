@@ -1,4 +1,4 @@
-// photos.js - the Photos tab of a survey.            Features A1, A2, A3, A4, A5
+// photos.js - the Photos tab of a survey.            Features A1-A8
 // Add photos, see what information each one holds, fix what is missing.
 
 EcoSync.screens.photos = {
@@ -10,7 +10,7 @@ EcoSync.screens.photos = {
     const survey = await EcoSync.records.getSurvey(surveyId);
     if (!survey) throw new Error("This survey was not found. It may have been deleted.");
     const site = await EcoSync.records.getSite(survey.siteId);
-    const photos = await EcoSync.photos.list(surveyId);
+    const photos = await EcoSync.photos.list(surveyId, "drone");
 
     // Free the picture addresses from last time (they use memory).
     this.pictureLinks.forEach((link) => URL.revokeObjectURL(link));
@@ -19,6 +19,8 @@ EcoSync.screens.photos = {
     const needFixing = photos.filter((p) => EcoSync.photos.missing(p).length > 0).length;
     let summary = `${photos.length} ${photos.length === 1 ? "photo" : "photos"}`;
     if (needFixing > 0) summary += ` · ⚠ ${needFixing} missing some information`;
+    const flagged = photos.filter((p) => (p.flags || []).length > 0).length;
+    if (flagged > 0) summary += ` · ✖ ${flagged} with a problem`;
 
     const cards = photos.map((photo) => this.card(photo, survey)).join("");
 
@@ -50,11 +52,33 @@ EcoSync.screens.photos = {
     this.connectButtons(survey, photos);
   },
 
+  // What each problem flag means, in plain words.
+  FLAG_HELP: {
+    "Duplicate": "This exact photo is already in this survey.",
+    "Cannot open": "The file is damaged. Download it again from the drone app.",
+    "Too dark": "Hard to see the ground. Fly when there is more light.",
+    "Too bright": "Washed out. Avoid direct sun into the camera.",
+    "Blurry": "The drone may have moved. Hover still before taking the photo.",
+    "Too small": "Very few pixels. Use the camera's biggest photo size.",
+  },
+
   // One photo card in the grid.
   card(photo, survey) {
     const esc = EcoSync.esc;
-    const link = URL.createObjectURL(photo.thumb);
-    this.pictureLinks.push(link);
+    let picture = `<div class="no-picture">✖ Cannot open</div>`;
+    if (photo.thumb) {
+      const link = URL.createObjectURL(photo.thumb);
+      this.pictureLinks.push(link);
+      picture = `<img src="${link}" alt="${esc(photo.fileName)}">`;
+    }
+
+    // Problem flags (A6, A7, A8): a word, an icon and a short tip.
+    const flags = (photo.flags || []).map((flag) => {
+      let words = flag;
+      if (flag === "Duplicate" && photo.duplicateOf) words += ` of ${photo.duplicateOf}`;
+      return `<li class="flag" title="${esc(this.FLAG_HELP[flag] || "")}">✖ ${esc(words)}
+                <span class="small-print">${esc(this.FLAG_HELP[flag] || "")}</span></li>`;
+    }).join("");
     const typed = (what) => photo.typed.includes(what) ? ' <span class="typed">(typed)</span>' : "";
 
     const time = photo.takenAt
@@ -78,10 +102,11 @@ EcoSync.screens.photos = {
 
     return `
       <article class="photo-card">
-        <img src="${link}" alt="${esc(photo.fileName)}">
+        ${picture}
         <div class="photo-text">
           <strong title="${esc(photo.fileName)}">${esc(photo.fileName)}</strong>
-          <span class="small-print">${photo.widthPx} × ${photo.heightPx} pixels · ${Math.round(photo.sizeBytes / 1024)} KB</span>
+          <span class="small-print">${photo.broken ? "" : `${photo.widthPx} × ${photo.heightPx} pixels · `}${Math.round(photo.sizeBytes / 1024)} KB</span>
+          ${flags ? `<ul class="photo-flags">${flags}</ul>` : ""}
           <ul class="photo-info">${time}${gps}${height}</ul>
           ${otherDate}
           <div class="button-row">
