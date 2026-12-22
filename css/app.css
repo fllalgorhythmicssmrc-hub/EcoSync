@@ -407,3 +407,16 @@ form textarea:focus { outline: 3px solid var(--ochre); border-color: var(--soil)
 .button:disabled { opacity: 0.45; cursor: not-allowed; }
 .counter { font-size: 1.15rem; }
 .data-table td:first-child { white-space: nowrap; }
+
+/* ----- Stage 8: export ----- */
+.export-layout { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start; margin-bottom: 12px; }
+@media (max-width: 900px) { .export-layout { grid-template-columns: 1fr; } }
+.route-picture { width: 100%; background: var(--white); border-radius: 8px; }
+.route-plot { fill: var(--sand); stroke: var(--soil); stroke-width: 2; }
+.route-line { fill: none; stroke: var(--forest); stroke-width: 3; stroke-dasharray: 8 5; }
+.route-dot { fill: var(--moss); stroke: var(--white); stroke-width: 2; }
+.route-number { fill: var(--white); font-size: 12px; font-weight: bold; text-anchor: middle; }
+.route-label { fill: var(--soil); font-weight: bold; font-size: 14px; }
+pre.spike { background: var(--ink); color: var(--paper); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.95rem; line-height: 1.45; }
+.tab.locked { opacity: 0.55; }
+.export-layout .data-table td, .export-layout .data-table th { white-space: nowrap; }

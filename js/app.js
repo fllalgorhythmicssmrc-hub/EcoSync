@@ -5,7 +5,7 @@
 // so our names never clash with names from libraries.
 const EcoSync = {
   // Add 1 to the stage number as we build.
-  VERSION: "7.0 (Stage 7: targets)",
+  VERSION: "8.0 (Stage 8: Seedbot export)",
 
   // Each screen file adds itself here, e.g. EcoSync.screens.dashboard
   screens: {},
@@ -30,6 +30,18 @@ EcoSync.esc = function (text) {
 EcoSync.show = function (html) {
   document.getElementById("screen").innerHTML = html;
   window.scrollTo(0, 0);
+  EcoSync.lockTabs().catch(() => {}); // only a nicety, never stop the screen
+};
+
+// Save text as a file in the Downloads folder.
+EcoSync.download = function (fileName, text, type) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([text], { type }));
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
 
 // Show a short message at the bottom of the screen for 3 seconds.
@@ -77,7 +89,7 @@ EcoSync.surveyTabs = function (survey, site, active) {
     { key: "calibrate", label: "Calibrate", address: `#/survey/${survey.id}/calibrate` },
     { key: "map", label: "Map", address: `#/survey/${survey.id}/map` },
     { key: "targets", label: "Targets", address: `#/survey/${survey.id}/targets` },
-    { key: "export", label: "Export", stage: 8 },
+    { key: "export", label: "Export", address: `#/survey/${survey.id}/export` },
   ];
   const tabs = steps.map((step, index) => {
     const text = `${index + 1}. ${step.label}`;
@@ -90,7 +102,20 @@ EcoSync.surveyTabs = function (survey, site, active) {
     <p><a href="#/site/${esc(site.id)}">← ${esc(site.code)} ${esc(site.name)}</a></p>
     <h2 class="survey-title"><span class="code">${esc(site.code)}-${esc(survey.code)}</span>
       Survey of ${esc(survey.date)}</h2>
-    <nav class="tabs">${tabs}</nav>`;
+    <nav class="tabs" data-survey="${esc(survey.id)}">${tabs}</nav>`;
+};
+
+// After a survey screen is shown: lock the Export tab until a target is approved.
+EcoSync.lockTabs = async function () {
+  const nav = document.querySelector("nav.tabs[data-survey]");
+  if (!nav) return;
+  const targets = await EcoSync.targets.list(nav.dataset.survey);
+  const tab = nav.querySelector('a[href$="/export"]');
+  if (tab && !targets.some((t) => t.status === "approved")) {
+    tab.classList.add("locked");
+    tab.title = "Approve at least one target first";
+    tab.textContent = "🔒 " + tab.textContent;
+  }
 };
 
 // Today's date as text, like "2026-12-21".
@@ -145,6 +170,8 @@ EcoSync.route = async function () {
       await screens.map.show(second, parts[3]); // parts[3]: a target or zone to zoom to
     } else if (first === "survey" && second && third === "targets") {
       await screens.targets.show(second);
+    } else if (first === "survey" && second && third === "export") {
+      await screens.export.show(second);
     } else if (first === "survey" && second && third === "edit") {
       await screens.newSurvey.show(second);
     } else if (first === "survey" && second) {
