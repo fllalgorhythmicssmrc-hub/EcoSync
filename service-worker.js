@@ -8,7 +8,7 @@
 //        - if there is no internet, use the saved copy.
 
 // Change this name whenever FILES changes, so old copies are cleared out.
-const CACHE_NAME = "ecosync-stage-9";
+const CACHE_NAME = "ecosync-stage-10";
 
 // Every file the app needs. When you add a new file to the app, add it here too.
 // (A test checks that every file in this list really exists.)
