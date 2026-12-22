@@ -5,7 +5,7 @@
 // so our names never clash with names from libraries.
 const EcoSync = {
   // Add 1 to the stage number as we build.
-  VERSION: "3.0 (Stage 3: photo checks)",
+  VERSION: "4.0 (Stage 4: environment)",
 
   // Each screen file adds itself here, e.g. EcoSync.screens.dashboard
   screens: {},
@@ -73,7 +73,7 @@ EcoSync.surveyTabs = function (survey, site, active) {
   const steps = [
     { key: "details", label: "Details", address: `#/survey/${survey.id}` },
     { key: "photos", label: "Photos", address: `#/survey/${survey.id}/photos` },
-    { key: "environment", label: "Environment", stage: 4 },
+    { key: "environment", label: "Environment", address: `#/survey/${survey.id}/environment` },
     { key: "calibrate", label: "Calibrate", stage: 5 },
     { key: "map", label: "Map", stage: 6 },
     { key: "targets", label: "Targets", stage: 7 },
@@ -137,6 +137,8 @@ EcoSync.route = async function () {
       await screens.newSurvey.show(null, third); // third = the site id
     } else if (first === "survey" && second && third === "photos") {
       await screens.photos.show(second);
+    } else if (first === "survey" && second && third === "environment") {
+      await screens.environment.show(second);
     } else if (first === "survey" && second) {
       await screens.newSurvey.show(second);
     } else if (first === "help") {

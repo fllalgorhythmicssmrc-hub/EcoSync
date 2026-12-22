@@ -181,12 +181,16 @@ EcoSync.records = {
     return { ok: true, survey };
   },
 
-  // Delete a survey AND all of its photos.
+  // Delete a survey AND everything that belongs to it.
   async deleteSurvey(id) {
-    const photos = await EcoSync.storage.find("photos", "surveyId", id);
-    for (const photo of photos) {
-      await EcoSync.storage.remove("photos", photo.id);
+    for (const table of ["photos", "zones", "species", "targets", "exports"]) {
+      const records = await EcoSync.storage.find(table, "surveyId", id);
+      for (const record of records) {
+        await EcoSync.storage.remove(table, record.id);
+      }
     }
+    await EcoSync.storage.remove("environment", id);
+    await EcoSync.storage.remove("calibrations", id);
     await EcoSync.storage.remove("surveys", id);
   },
 };

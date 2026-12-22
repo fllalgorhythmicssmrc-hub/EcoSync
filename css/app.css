@@ -327,3 +327,15 @@ dialog h2 { margin-top: 0; color: var(--soil); }
   color: var(--ink);
   font-weight: bold;
 }
+
+/* ----- Stage 4: environment form ----- */
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+form textarea {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 4px;
+  padding: 8px 10px; font: inherit; font-weight: normal;
+  border: 2px solid var(--stone); border-radius: 8px; background: var(--white); color: var(--ink);
+}
+form textarea:focus { outline: 3px solid var(--ochre); border-color: var(--soil); }
+.drop-zone.compact { padding: 14px; flex-direction: row; justify-content: center; }
+.photo-card.small img, .photo-card.small .no-picture { height: 120px; }
+@media (max-width: 600px) { .three { grid-template-columns: 1fr; } }
