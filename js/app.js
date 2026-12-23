@@ -5,7 +5,7 @@
 // so our names never clash with names from libraries.
 const EcoSync = {
   // Add 1 to the stage number as we build.
-  VERSION: "2.0 (Stage 2: photos)",
+  VERSION: "10.0 (Stage 10: field test)",
 
   // Each screen file adds itself here, e.g. EcoSync.screens.dashboard
   screens: {},
@@ -30,6 +30,18 @@ EcoSync.esc = function (text) {
 EcoSync.show = function (html) {
   document.getElementById("screen").innerHTML = html;
   window.scrollTo(0, 0);
+  EcoSync.lockTabs().catch(() => {}); // only a nicety, never stop the screen
+};
+
+// Save text as a file in the Downloads folder.
+EcoSync.download = function (fileName, text, type) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([text], { type }));
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
 
 // Show a short message at the bottom of the screen for 3 seconds.
@@ -52,6 +64,20 @@ EcoSync.askSure = function (question) {
   });
 };
 
+// Ask a question with several answers. Gives back the value of the chosen
+// button, or "" if the box was closed. choices: [{ value, label, style }]
+EcoSync.askChoice = function (title, question, choices) {
+  const dialog = document.getElementById("panel");
+  dialog.innerHTML = `<form method="dialog"><h2>${EcoSync.esc(title)}</h2><p>${EcoSync.esc(question)}</p>
+    <div class="button-row">${choices.map((c) =>
+      `<button class="button ${c.style || ""}" value="${EcoSync.esc(c.value)}">${EcoSync.esc(c.label)}</button>`).join("")}</div></form>`;
+  dialog.returnValue = "";
+  dialog.showModal();
+  return new Promise((answer) => {
+    dialog.addEventListener("close", () => answer(dialog.returnValue), { once: true });
+  });
+};
+
 // Read every box of a form into an object, e.g. { name: "Test plot", ... }
 EcoSync.readForm = function (form) {
   return Object.fromEntries(new FormData(form));
@@ -71,14 +97,15 @@ EcoSync.showProblems = function (form, problems) {
 EcoSync.surveyTabs = function (survey, site, active) {
   const esc = EcoSync.esc;
   const steps = [
-    { key: "details", label: "Details", address: `#/survey/${survey.id}` },
+    { key: "details", label: "Overview", address: `#/survey/${survey.id}` },
     { key: "photos", label: "Photos", address: `#/survey/${survey.id}/photos` },
-    { key: "environment", label: "Environment", stage: 4 },
-    { key: "calibrate", label: "Calibrate", stage: 5 },
-    { key: "map", label: "Map", stage: 6 },
-    { key: "targets", label: "Targets", stage: 7 },
-    { key: "export", label: "Export", stage: 8 },
+    { key: "environment", label: "Environment", address: `#/survey/${survey.id}/environment` },
+    { key: "calibrate", label: "Calibrate", address: `#/survey/${survey.id}/calibrate` },
+    { key: "map", label: "Map", address: `#/survey/${survey.id}/map` },
+    { key: "targets", label: "Targets", address: `#/survey/${survey.id}/targets` },
+    { key: "export", label: "Export", address: `#/survey/${survey.id}/export` },
   ];
+  localStorage.setItem("ecosync-current-survey", survey.id); // for "Current survey" in the top bar
   const tabs = steps.map((step, index) => {
     const text = `${index + 1}. ${step.label}`;
     if (step.stage) return `<span class="tab later" title="Coming in Stage ${step.stage}">${text}</span>`;
@@ -90,7 +117,20 @@ EcoSync.surveyTabs = function (survey, site, active) {
     <p><a href="#/site/${esc(site.id)}">← ${esc(site.code)} ${esc(site.name)}</a></p>
     <h2 class="survey-title"><span class="code">${esc(site.code)}-${esc(survey.code)}</span>
       Survey of ${esc(survey.date)}</h2>
-    <nav class="tabs">${tabs}</nav>`;
+    <nav class="tabs" data-survey="${esc(survey.id)}">${tabs}</nav>`;
+};
+
+// After a survey screen is shown: lock the Export tab until a target is approved.
+EcoSync.lockTabs = async function () {
+  const nav = document.querySelector("nav.tabs[data-survey]");
+  if (!nav) return;
+  const targets = await EcoSync.targets.list(nav.dataset.survey);
+  const tab = nav.querySelector('a[href$="/export"]');
+  if (tab && !targets.some((t) => t.status === "approved")) {
+    tab.classList.add("locked");
+    tab.title = "Approve at least one target first";
+    tab.textContent = "🔒 " + tab.textContent;
+  }
 };
 
 // Today's date as text, like "2026-12-21".
@@ -137,8 +177,28 @@ EcoSync.route = async function () {
       await screens.newSurvey.show(null, third); // third = the site id
     } else if (first === "survey" && second && third === "photos") {
       await screens.photos.show(second);
-    } else if (first === "survey" && second) {
+    } else if (first === "survey" && second && third === "environment") {
+      await screens.environment.show(second);
+    } else if (first === "survey" && second && third === "calibrate") {
+      await screens.calibrate.show(second);
+    } else if (first === "survey" && second && third === "map") {
+      await screens.map.show(second, parts[3]); // parts[3]: a target or zone to zoom to
+    } else if (first === "survey" && second && third === "targets") {
+      await screens.targets.show(second);
+    } else if (first === "survey" && second && third === "export") {
+      await screens.export.show(second);
+    } else if (first === "survey" && second && third === "edit") {
       await screens.newSurvey.show(second);
+    } else if (first === "survey" && second) {
+      await screens.surveyOverview.show(second);
+    } else if (first === "report" && second) {
+      await screens.report.show(second);
+    } else if (first === "history") {
+      await screens.history.show(second);
+    } else if (first === "current") {
+      const id = localStorage.getItem("ecosync-current-survey");
+      if (id && (await EcoSync.records.getSurvey(id))) EcoSync.go(`/survey/${id}`);
+      else { EcoSync.say("No survey open yet. Choose a site, then a survey."); EcoSync.go("/"); }
     } else if (first === "help") {
       await screens.help.show();
     } else {

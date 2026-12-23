@@ -4,7 +4,7 @@
 //   with-gps.jpg    taken 2026-12-20 10:30, GPS 18.5204, 73.8567
 //   other-date.jpg  taken 2026-12-18 09:15, no GPS
 //   no-info.jpg     no hidden information at all (like our E88 drone)
-//   small.png       a PNG photo
+//   sample.png       a PNG photo
 //   sample.tif      a TIFF photo
 //   notes.txt       not a photo: must be refused
 
@@ -38,7 +38,7 @@ QUnit.test("A photo with GPS: time, latitude and longitude are read", async (ass
 });
 
 QUnit.test("A photo with no information gives back nothing, without crashing", async (assert) => {
-  for (const name of ["no-info.jpg", "small.png", "sample.tif"]) {
+  for (const name of ["no-info.jpg", "sample.png", "sample.tif"]) {
     const info = await EcoSync.photoInfo.read(await sampleFile(name));
     assert.deepEqual(info, { takenAt: null, lat: null, lon: null, heightM: null }, name + ": all missing");
   }
@@ -46,8 +46,8 @@ QUnit.test("A photo with no information gives back nothing, without crashing", a
 
 QUnit.test("TIFF photos are turned into pictures the browser can show", async (assert) => {
   const tif = await EcoSync.photoInfo.makePictures(await sampleFile("sample.tif"));
-  assert.equal(tif.widthPx, 160, "Width measured");
-  assert.equal(tif.heightPx, 120, "Height measured");
+  assert.equal(tif.widthPx, 640, "Width measured");
+  assert.equal(tif.heightPx, 480, "Height measured");
   assert.ok(tif.view instanceof Blob, "A picture to show was made");
   const jpg = await EcoSync.photoInfo.makePictures(await sampleFile("with-gps.jpg"));
   assert.equal(jpg.view, null, "JPG photos can be shown as they are");
@@ -93,7 +93,7 @@ async function siteWithSurvey() {
 
 QUnit.test("Add many photos at once; a .txt file is refused with a clear message", async (assert) => {
   const { survey } = await siteWithSurvey();
-  const names = ["with-gps.jpg", "other-date.jpg", "no-info.jpg", "small.png", "sample.tif", "notes.txt"];
+  const names = ["with-gps.jpg", "other-date.jpg", "no-info.jpg", "sample.png", "sample.tif", "notes.txt"];
   const files = await Promise.all(names.map(sampleFile));
 
   const result = await EcoSync.photos.add(survey.id, files);
@@ -144,7 +144,7 @@ QUnit.test("Photos from another date move to that date's survey (A5)", async (as
 
 QUnit.test("Deleting a survey deletes its photos", async (assert) => {
   const { survey } = await siteWithSurvey();
-  await EcoSync.photos.addOne(survey.id, await sampleFile("small.png"));
+  await EcoSync.photos.addOne(survey.id, await sampleFile("sample.png"));
   await EcoSync.records.deleteSurvey(survey.id);
   assert.equal((await EcoSync.storage.getAll("photos")).length, 0, "No photos are left behind");
 });

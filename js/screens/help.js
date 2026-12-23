@@ -13,8 +13,8 @@ EcoSync.screens.help = {
         </p>
         <p class="help-note"><strong>Your data stays on this laptop.</strong>
           Sites and surveys are saved inside this browser. Clearing the browser's
-          history and site data deletes them, so use Chrome and keep backups
-          (survey export comes in Stage 9).</p>
+          history and site data deletes them, so use Chrome and keep backups:
+          open a survey and click “Save survey file”.</p>
       </section>
 
       <section class="card">
@@ -54,15 +54,15 @@ EcoSync.screens.help = {
         <ol class="stages" start="0">
           <li class="done">Set up and "Hello EcoSync" <span class="tag">Done</span></li>
           <li class="done">Database, sites and surveys <span class="tag">Done</span></li>
-          <li class="now">Photo upload and reading photo information <span class="tag">Now</span></li>
-          <li>Photo checks (duplicate, broken, too dark)</li>
-          <li>Environment form</li>
-          <li>Ground markers, grid and world map</li>
-          <li>Zones, vegetation percentage and plant species</li>
-          <li>Targets in cm</li>
-          <li>Export and Seedbot route</li>
-          <li>Dashboard, history, reports and moving surveys</li>
-          <li>Full offline test on a real plot</li>
+          <li class="done">Photo upload and reading photo information <span class="tag">Done</span></li>
+          <li class="done">Photo checks (duplicate, broken, too dark, blurry, too small) <span class="tag">Built, waiting for approval</span></li>
+          <li class="done">Environment form <span class="tag">Built, waiting for approval</span></li>
+          <li class="done">Ground markers, grid and world map <span class="tag">Built, waiting for approval</span></li>
+          <li class="done">Zones, vegetation percentage and plant species <span class="tag">Built, waiting for approval</span></li>
+          <li class="done">Targets in cm <span class="tag">Built, waiting for approval</span></li>
+          <li class="done">Export and Seedbot route <span class="tag">Built, waiting for approval</span></li>
+          <li class="done">Dashboard, history, reports and moving surveys <span class="tag">Built, waiting for approval</span></li>
+          <li class="now">Full offline test on a real plot (docs/lesson-10) <span class="tag">Now</span></li>
         </ol>
         <p><a class="button" href="tests/tests.html">Run the automatic tests</a></p>
       </section>`);

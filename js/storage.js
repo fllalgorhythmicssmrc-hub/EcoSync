@@ -43,6 +43,20 @@ EcoSync.storage = {
       });
     });
 
+    // Version 3 (Stages 4 to 9): the rest of the drawers.
+    // environment uses the survey's id as its own id: one form per survey.
+    this.db.version(3).stores({
+      sites: "id, code",
+      surveys: "id, siteId, date",
+      photos: "id, surveyId",
+      environment: "surveyId",
+      calibrations: "surveyId",
+      zones: "id, surveyId",
+      species: "id, zoneId, surveyId",
+      targets: "id, surveyId",
+      exports: "id, surveyId",
+    });
+
     return this.db.open();
   },
 

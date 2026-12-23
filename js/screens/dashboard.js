@@ -1,4 +1,4 @@
-// dashboard.js - the first screen: one card per site.        Features F1, F5
+// dashboard.js - the first screen: one card per site.        Features F1, F5, F8
 // Also the site page: a site's details and its list of surveys.
 
 EcoSync.screens.dashboard = {
@@ -10,12 +10,15 @@ EcoSync.screens.dashboard = {
 
     let cards = "";
     for (const site of sites) {
+      const c = await EcoSync.history.siteCounts(site.id);   // F5
       cards += `
         <a class="site-card" href="#/site/${esc(site.id)}">
           <span class="code">${esc(site.code)}</span>
           <strong>${esc(site.name)}</strong>
           <span>${site.plotWidthCm} × ${site.plotLengthCm} cm plot</span>
           <span>${site.surveyCount} ${site.surveyCount === 1 ? "survey" : "surveys"}</span>
+          <span class="target-counts" title="Targets: selected, approved, exported to Seedbot">
+            📍 ${c.total} selected · ${c.approved} approved · ${c.exported} exported</span>
         </a>`;
     }
     if (sites.length === 0) {
@@ -34,8 +37,37 @@ EcoSync.screens.dashboard = {
         <div class="site-cards">${cards}</div>
         <div class="button-row">
           <a class="button" href="#/site/new">＋ New site</a>
+          <label class="button secondary file-button">⬆ Import survey file
+            <input type="file" id="import-file" accept=".ecosync,.zip" hidden></label>
         </div>
       </section>`);
+
+    document.getElementById("import-file").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (file) this.importSurvey(file);
+    });
+  },
+
+  // Bring in a .ecosync file from another laptop (F8).
+  async importSurvey(file) {
+    const opened = await EcoSync.transfer.readFile(file);
+    if (!opened.ok) { EcoSync.say(opened.problem); return; }
+    const { data, zip } = opened;
+    let mode = "new";
+    const here = await EcoSync.transfer.alreadyHere(data);
+    if (here) {
+      mode = await EcoSync.askChoice("This survey is already here",
+        `This laptop already has survey ${here.code} from ${here.date}. What should happen?`, [
+          { value: "keep-both", label: "Keep both (make a copy)" },
+          { value: "replace", label: "Replace the one here", style: "danger" },
+          { value: "", label: "Cancel", style: "secondary" },
+        ]);
+      if (!mode) return;
+    }
+    EcoSync.say("Importing…");
+    const result = await EcoSync.transfer.importData(data, zip, mode);
+    EcoSync.say(`Imported ${result.site.code}-${result.survey.code} with ${data.photos.length} photos.`);
+    EcoSync.go(`/survey/${result.survey.id}`);
   },
 
   // ----- One site and its surveys -----
@@ -86,6 +118,7 @@ EcoSync.screens.dashboard = {
            GPS of marker O: ${esc(gps)}</p>
         <div class="button-row">
           <a class="button secondary" href="#/site/${esc(site.id)}/edit">Edit site</a>
+          <a class="button secondary" href="#/history/${esc(site.id)}">📈 History</a>
           <button class="button danger" id="delete-site">Delete site</button>
         </div>
       </section>

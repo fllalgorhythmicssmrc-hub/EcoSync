@@ -306,3 +306,153 @@ dialog h2 { margin-top: 0; color: var(--soil); }
 .other-date { background: var(--ochre); border-radius: 8px; padding: 8px; font-size: 15px; }
 .other-date .button { margin-top: 6px; }
 .photo-text .button-row { margin-top: 8px; justify-content: flex-start; }
+
+/* ----- Stage 3: photo problem flags ----- */
+.photo-flags { list-style: none; padding: 0; margin: 4px 0; }
+.photo-flags .flag {
+  background: var(--clay);
+  color: var(--white);
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin: 3px 0;
+  font-weight: bold;
+}
+.photo-flags .flag .small-print { display: block; font-weight: normal; }
+.no-picture {
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--stone);
+  color: var(--ink);
+  font-weight: bold;
+}
+
+/* ----- Stage 4: environment form ----- */
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+form textarea {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 4px;
+  padding: 8px 10px; font: inherit; font-weight: normal;
+  border: 2px solid var(--stone); border-radius: 8px; background: var(--white); color: var(--ink);
+}
+form textarea:focus { outline: 3px solid var(--ochre); border-color: var(--soil); }
+.drop-zone.compact { padding: 14px; flex-direction: row; justify-content: center; }
+.photo-card.small img, .photo-card.small .no-picture { height: 120px; }
+@media (max-width: 600px) { .three { grid-template-columns: 1fr; } }
+
+/* =========================================================
+   Stage 5: calibration, photo map and world map
+   ========================================================= */
+.instruction { font-weight: bold; color: var(--soil); }
+.cal-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.photo-stage { position: relative; line-height: 0; border-radius: 8px; overflow: hidden; background: var(--stone); }
+.photo-stage img { width: 100%; height: auto; }
+.photo-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+.warnings { background: var(--ochre); color: var(--ink); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; }
+.result { font-weight: bold; padding: 10px 14px; border-radius: 8px; }
+.result:empty { display: none; }
+.result.good { background: var(--white); color: var(--forest); border: 2px solid var(--forest); }
+.result.bad { background: var(--white); color: var(--clay); border: 2px solid var(--clay); }
+
+.map-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.map-tools .button.active { outline: 4px solid var(--ochre); }
+.map-layout { display: grid; grid-template-columns: 1fr 280px; gap: 14px; }
+.photo-map { height: 560px; border-radius: 8px; background: var(--stone); }
+.map-panel { background: var(--paper); border-radius: 8px; padding: 12px; max-height: 560px; overflow-y: auto; font-size: 15px; }
+.map-panel h3 { margin: 8px 0 4px; color: var(--soil); }
+.readout { font-family: ui-monospace, Menlo, monospace; }
+.world-map { height: 360px; border-radius: 8px; }
+.world-map.no-map { height: auto; }
+.grid-label { color: var(--white); font-weight: bold; font-size: 13px; text-shadow: 0 0 3px #000, 0 0 3px #000; white-space: nowrap; }
+.marker-label { font-weight: bold; }
+.leaflet-container { font: inherit; }
+@media (max-width: 900px) { .map-layout { grid-template-columns: 1fr; } }
+
+/* ----- Stage 6: zones and species ----- */
+.cover, .zone-list, .species-list { list-style: none; padding: 0; margin: 4px 0; }
+.cover li, .zone-list li, .species-list li { padding: 3px 0; }
+.swatch-dot { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: middle; }
+.link-button { background: none; border: none; padding: 4px 0; color: var(--forest); text-decoration: underline; cursor: pointer; font: inherit; text-align: left; }
+.zone-details { border-top: 2px solid var(--sand); margin-top: 8px; }
+.zone-details label { margin-bottom: 8px; }
+.zone-details textarea, .zone-details input, .zone-details select { min-height: 36px; }
+.tick { display: flex !important; gap: 6px; align-items: center; font-weight: normal !important; }
+.tick input { width: auto !important; min-height: 0 !important; display: inline !important; margin: 0 !important; }
+.warn-line { background: var(--ochre); border-radius: 6px; padding: 4px 8px; }
+.map-tools select { min-height: 36px; border-radius: 8px; border: 2px solid var(--soil); padding: 4px 8px; font: inherit; background: var(--white); }
+
+/* ----- Stage 7: targets ----- */
+.target-dot { border-radius: 50%; border: 2px solid var(--white); box-shadow: 0 0 0 2px var(--ink);
+  display: flex !important; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; color: var(--white); }
+.target-dot.waiting { background: var(--ochre); }
+.target-dot.approved { background: var(--moss); }
+.target-dot.rejected { background: var(--clay); opacity: 0.8; }
+.target-dot.problem { background: #D0312D; }
+.target-dot.selected { box-shadow: 0 0 0 4px var(--ink); }
+.xy { font-family: ui-monospace, Menlo, monospace; font-size: 1.1rem; }
+.data-table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: 8px; overflow: hidden; }
+.data-table th, .data-table td { padding: 8px 10px; border-bottom: 1px solid var(--sand); text-align: left; vertical-align: top; }
+.data-table th { background: var(--soil); color: var(--white); }
+.data-table td.number { text-align: right; font-family: ui-monospace, Menlo, monospace; }
+.data-table tr.rejected td { color: var(--stone); }
+.data-table tr.has-problem { background: #F6E2DC; }
+.data-table .actions { white-space: nowrap; }
+.data-table .actions .button { margin-right: 4px; }
+.status { padding: 2px 8px; border-radius: 10px; font-size: 0.9rem; }
+.status.waiting { background: var(--ochre); }
+.status.approved { background: var(--moss); color: var(--white); }
+.status.rejected { background: var(--clay); color: var(--white); }
+.problem-text { color: var(--clay); font-size: 0.9rem; }
+.button.approve { background: var(--moss); }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.counter { font-size: 1.15rem; }
+.data-table td:first-child { white-space: nowrap; }
+
+/* ----- Stage 8: export ----- */
+.export-layout { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start; margin-bottom: 12px; }
+@media (max-width: 900px) { .export-layout { grid-template-columns: 1fr; } }
+.route-picture { width: 100%; background: var(--white); border-radius: 8px; }
+.route-plot { fill: var(--sand); stroke: var(--soil); stroke-width: 2; }
+.route-line { fill: none; stroke: var(--forest); stroke-width: 3; stroke-dasharray: 8 5; }
+.route-dot { fill: var(--moss); stroke: var(--white); stroke-width: 2; }
+.route-number { fill: var(--white); font-size: 12px; font-weight: bold; text-anchor: middle; }
+.route-label { fill: var(--soil); font-weight: bold; font-size: 14px; }
+pre.spike { background: var(--ink); color: var(--paper); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.95rem; line-height: 1.45; }
+.tab.locked { opacity: 0.55; }
+.export-layout .data-table td, .export-layout .data-table th { white-space: nowrap; }
+
+/* ----- Stage 9: overview, history, report ----- */
+.button-row.tight { margin: 0; gap: 6px; }
+.overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.overview-box { background: var(--white); border-radius: 10px; padding: 12px 14px; }
+.overview-box h3 { margin-top: 0; }
+.mini-thumbs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.mini-thumb { width: 52px; height: 40px; object-fit: cover; border-radius: 4px; }
+.compare-photo { position: relative; max-width: 900px; }
+.compare-photo canvas { width: 100%; height: auto; display: block; border-radius: 8px; }
+.compare-photo canvas.after { position: absolute; top: 0; left: 0; }
+.compare-label { position: absolute; top: 8px; background: var(--ink); color: var(--white); padding: 2px 8px; border-radius: 6px; font-size: 0.9rem; }
+.compare-label.left { left: 8px; } .compare-label.right { right: 8px; }
+.slider-label { max-width: 900px; margin-top: 8px; }
+.slider-label input { width: 100%; }
+.site-card .target-counts { font-size: 0.9rem; }
+.file-button { cursor: pointer; }
+.timeline { list-style: none; padding: 0; border-left: 4px solid var(--moss); margin-left: 8px; }
+.time-item { position: relative; padding: 4px 0 14px 18px; }
+.time-item::before { content: ""; position: absolute; left: -11px; top: 8px; width: 14px; height: 14px; border-radius: 50%; background: var(--forest); border: 2px solid var(--white); }
+.time-date { display: block; font-weight: bold; color: var(--soil); }
+.bar { display: flex; height: 14px; max-width: 420px; background: var(--white); border: 1px solid var(--stone); border-radius: 7px; overflow: hidden; margin: 4px 0; }
+.bar-green { background: var(--forest); } .bar-bare { background: var(--clay); }
+.compare-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.report { background: var(--white); padding: 24px; border-radius: 10px; }
+.report h3 { border-bottom: 2px solid var(--sand); padding-bottom: 4px; }
+.report-picture { max-width: 100%; height: auto; border-radius: 6px; }
+@media print {
+  .top-bar, .no-print, #message { display: none !important; }
+  body, main { background: white; }
+  .report { padding: 0; }
+  .data-table th { background: #ddd !important; color: black !important; }
+  .report h3 { break-after: avoid; }
+  .data-table tr { break-inside: avoid; }
+}
+.slider-label input[type="range"] { accent-color: var(--forest); }

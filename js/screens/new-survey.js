@@ -92,7 +92,7 @@ EcoSync.screens.newSurvey = {
       }
       EcoSync.say(`Survey ${result.survey.code} saved.`);
       if (surveyId) {
-        EcoSync.go("/site/" + result.survey.siteId);
+        EcoSync.go("/survey/" + result.survey.id);   // back to the overview
       } else {
         // A new survey: the next step is adding its photos.
         EcoSync.go("/survey/" + result.survey.id + "/photos");

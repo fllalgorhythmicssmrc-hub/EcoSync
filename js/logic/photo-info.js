@@ -92,8 +92,20 @@ EcoSync.photoInfo = {
     return new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.85));
   },
 
-  // Make the small picture for the photo grid (and, for TIFF photos,
-  // a bigger picture the browser can show). Also measures the photo.
+  // Draw a picture smaller and give back its pixels (for the quality checks).
+  pixelsOf(picture, maxSide) {
+    const scale = Math.min(1, maxSide / Math.max(picture.width, picture.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(picture.width * scale);
+    canvas.height = Math.round(picture.height * scale);
+    const pen = canvas.getContext("2d", { willReadFrequently: true });
+    pen.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    return pen.getImageData(0, 0, canvas.width, canvas.height);
+  },
+
+  // Make the small picture for the grid (and, for TIFF photos,
+  // a bigger picture the browser can show). Also measures the photo:
+  // its size, brightness and sharpness.
   async makePictures(file) {
     const picture = await this.loadPicture(file);
     const result = {
@@ -101,6 +113,7 @@ EcoSync.photoInfo = {
       heightPx: picture.height,
       thumb: await this.shrink(picture, 400),
       view: this.isTiff(file.name) ? await this.shrink(picture, 2000) : null,
+      measures: EcoSync.photoChecks.measure(this.pixelsOf(picture, 400)),
     };
     picture.close();
     return result;

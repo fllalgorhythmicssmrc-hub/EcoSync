@@ -1,4 +1,4 @@
-// photos.js - the rules for a survey's photos.          Features A1, A2, A4, A5
+// photos.js - the rules for a survey's photos.          Features A1, A2, A4, A5, A6-A8
 //
 // Adds photos to a survey, lets people fix missing information,
 // and moves a photo to the survey for the date it was taken.
@@ -56,8 +56,10 @@ EcoSync.photos = {
   // ---------- Saving and loading ----------
 
   // All photos of a survey, in the order they were added.
-  async list(surveyId) {
-    const photos = await EcoSync.storage.find("photos", "surveyId", surveyId);
+  // kind "drone" or "ground" gives only that kind; leave it out for all.
+  async list(surveyId, kind) {
+    let photos = await EcoSync.storage.find("photos", "surveyId", surveyId);
+    if (kind) photos = photos.filter((p) => (p.kind || "drone") === kind);
     return photos.sort((a, b) => a.addedAt.localeCompare(b.addedAt));
   },
 
@@ -65,27 +67,43 @@ EcoSync.photos = {
     return EcoSync.storage.get("photos", id);
   },
 
-  // Add one photo file to a survey.
+  // Add one photo file to a survey. kind is "drone" (the default) or "ground".
   // Gives back { ok: true, photo } or { ok: false, problem: "..." }.
-  async addOne(surveyId, file) {
+  async addOne(surveyId, file, kind) {
     const info = EcoSync.photoInfo;
+    const checks = EcoSync.photoChecks;
     if (!info.isAllowed(file.name)) {
       return { ok: false, problem: `${file.name} was not added: EcoSync accepts JPG, JPEG, PNG and TIFF photos.` };
     }
 
-    let pictures;
+    // A broken file is kept, but marked "Cannot open" (A7).
+    let pictures = { widthPx: 0, heightPx: 0, thumb: null, view: null, measures: null };
+    let broken = false;
     try {
       pictures = await info.makePictures(file);
     } catch (error) {
-      // Stage 3 will keep these and mark them "Cannot open".
-      return { ok: false, problem: `${file.name} was not added: it could not be opened as a picture.` };
+      broken = true;
     }
-    const found = await info.read(file);
+    const found = broken ? { takenAt: null, lat: null, lon: null, heightM: null } : await info.read(file);
+
+    // Same fingerprint as a photo already in this survey? Then it is a duplicate (A6).
+    const fingerprint = await checks.fingerprint(file);
+    const others = await EcoSync.storage.find("photos", "surveyId", surveyId);
+    const twin = others.find((other) => other.fingerprint === fingerprint);
+
+    // Quality flags (A8).
+    const flags = broken ? ["Cannot open"] : checks.flags(pictures.measures, pictures.widthPx, pictures.heightPx);
+    if (twin) flags.unshift("Duplicate");
 
     const photo = {
       id: EcoSync.records.makeId(),
       surveyId: surveyId,
-      kind: "drone",
+      kind: kind || "drone",
+      fingerprint: fingerprint,
+      duplicateOf: twin ? twin.fileName : null,
+      broken: broken,
+      measures: pictures.measures,
+      flags: flags,
       fileName: file.name,
       fileType: file.type || "",
       sizeBytes: file.size,
@@ -106,14 +124,14 @@ EcoSync.photos = {
   },
 
   // Add many photo files. "progress" is told how far along we are.
-  async add(surveyId, files, progress) {
+  async add(surveyId, files, progress, kind) {
     const added = [];
     const refused = [];
     let count = 0;
     for (const file of files) {
       count += 1;
       if (progress) progress(count, files.length, file.name);
-      const result = await this.addOne(surveyId, file);
+      const result = await this.addOne(surveyId, file, kind);
       if (result.ok) added.push(result.photo);
       else refused.push(result.problem);
     }
